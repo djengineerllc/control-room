@@ -21,7 +21,7 @@
   {
     "name": "Guestbook",
     "url": "/guestbook/",
-    "live": false,
+    "live": true,
     "about": "Sign in and say where you're listening from."
   },
   {

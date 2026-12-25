@@ -1,3 +1,33 @@
+// What an approved guestbook entry may hold, and how long each part can be
+const guestbookLimits = { from: 60, place: 80, message: 500 };
+const guestbookKeys = ["id", "posted", "signal", ...Object.keys(guestbookLimits)];
+
+// Control characters and the invisible ones that flip text around
+const hiddenCharacters = /[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/;
+const webAddress = /[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\b[a-z0-9-]+\.(com|net|org|info|biz|io|ru|xyz)\b/i;
+const emailAddress = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+function checkGuestbookEntry(entry, signals) {
+  const problem = (text) => new Error(`Guestbook entry ${entry.id ?? "with no id"}: ${text}`);
+  if (!Number.isInteger(entry.id)) throw problem("id must be a whole number");
+  for (const key of Object.keys(entry)) {
+    if (!guestbookKeys.includes(key)) throw problem(`"${key}" doesn't belong here, take it out`);
+  }
+  if (!entry.from || !entry.message) throw problem("from and message are both needed");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.posted) || Number.isNaN(Date.parse(entry.posted))) {
+    throw problem("posted must be a date like 2027-01-15");
+  }
+  if (entry.signal && !Object.hasOwn(signals, entry.signal)) throw problem(`unknown signal "${entry.signal}"`);
+  for (const [key, limit] of Object.entries(guestbookLimits)) {
+    const text = entry[key] ?? "";
+    if (typeof text !== "string") throw problem(`${key} must be text`);
+    if (text.length > limit) throw problem(`${key} is over ${limit} characters`);
+    if (hiddenCharacters.test(text)) throw problem(`${key} has hidden characters in it`);
+    if (webAddress.test(text)) throw problem(`${key} has a web address in it`);
+    if (emailAddress.test(text)) throw problem(`${key} has an email address in it`);
+  }
+}
+
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
 
@@ -22,6 +52,16 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("webLink", (link) => {
     if (new URL(link).protocol !== "https:") throw new Error(`Not an https link: ${link}`);
     return link;
+  });
+
+  // The guestbook, newest first. Entries come from strangers too, so a bad one
+  // stops the build before it can go out.
+  eleventyConfig.addFilter("guestbookEntries", (entries, signals) => {
+    for (const entry of entries) checkGuestbookEntry(entry, signals);
+    if (new Set(entries.map((entry) => entry.id)).size !== entries.length) {
+      throw new Error("Two guestbook entries have the same id");
+    }
+    return entries.toSorted((a, b) => b.posted.localeCompare(a.posted) || b.id - a.id);
   });
 
   return {
