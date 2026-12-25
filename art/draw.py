@@ -519,6 +519,58 @@ def save_award():
     p.im.quantize(32).save(OUT / "award.png")
 
 
+def save_lab():
+    """Two flasks, piped into one record. Only the bubbles and drips move."""
+    glass = "#a9cdd2"
+    frames = []
+    for f in range(4):
+        p = Pen(140, 92, NIGHT)
+        for y in range(6, 74, 10):  # wall tiles
+            p.box(0, y, 140, 1, DARK)
+        for x in range(9, 140, 14):
+            p.box(x, 0, 1, 74, DARK)
+        p.box(0, 74, 140, 18, BROWN)
+        p.box(0, 74, 140, 2, BROWN_LT)
+        p.box(0, 84, 140, 1, BROWN_DK)
+
+        for side, liquid, light in ((0, RED, "#ff8a70"), (1, AMBER, "#ffdc94")):
+            cx = 24 if side == 0 else 115
+            # Pipe from the flask's neck over to the record
+            end = 62 if side == 0 else 77
+            p.d.line((cx, 30, cx, 14, end, 14, end, 26), fill=glass, width=5)
+            p.d.line((cx, 30, cx, 14, end, 14, end, 26), fill=liquid, width=3)
+            p.box(end - 1, 28 + (f * 2 + side * 3) % 7, 2, 3, liquid)
+            step = (f * 5) % 20
+            a, b = sorted((cx, end))
+            for x in range(a + 3, b - 2, 20):
+                p.box(min(b - 3, x + (step if side == 0 else 19 - step)), 13, 2, 2, light)
+            # Conical flask
+            p.d.polygon((cx - 5, 32, cx + 5, 32, cx + 5, 44, cx + 20, 76, cx - 20, 76, cx - 5, 44), fill=INK, outline=glass)
+            p.d.polygon((cx - 9, 56, cx + 9, 56, cx + 18, 75, cx - 18, 75), fill=liquid)
+            p.box(cx - 9, 55, 19, 2, light)
+            p.box(cx - 7, 30, 15, 3, glass)
+            for i, dx in enumerate((-9, -2, 5, 10)):
+                rise = (f * 4 + i * 7) % 16
+                if 72 - rise > 58 + max(0, abs(dx) - 7) * 2:
+                    p.box(cx + dx, 72 - rise, 2 + i % 2, 2 + i % 2, light)
+            p.text(cx - 2, 63, "AB"[side], INK, BOLD)
+
+        # The record, stood up on the bench
+        p.d.ellipse((47, 33, 92, 78), fill=INK, outline=GREY)
+        for r in (19, 16, 13):
+            p.d.ellipse((69.5 - r, 55.5 - r, 69.5 + r, 55.5 + r), outline=GREY_DK)
+        p.d.pieslice((60, 46, 79, 65), 90, 270, fill=RED)
+        p.d.pieslice((60, 46, 79, 65), 270, 90, fill=AMBER)
+        p.box(69, 55, 2, 2, INK)
+        p.box(58, 77, 24, 4, GREY_DK)
+        p.box(58, 77, 24, 1, GREY)
+        frames.append(p.im)
+    pal = frames[0].quantize(32)
+    frames = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
+    frames[0].save(OUT / "lab-still.png")
+    frames[0].save(OUT / "lab.gif", save_all=True, append_images=frames[1:], duration=220, loop=0)
+
+
 def sleeve_1762():
     """Sleeve for Server 1762 (Throne Mix): a throne built from servers."""
     p = Pen(100, 100, RED_DK)
@@ -561,4 +613,5 @@ if __name__ == "__main__":
     tonearm()
     save_signs()
     save_award()
+    save_lab()
     sleeve_1762()

@@ -334,3 +334,60 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
 @media (max-width: 350px) {
   .deck { padding-inline: 6px; }
 }
+
+/* Mashup Lab: the machine. The bench art is 140x92, shown at twice that. */
+.machine {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px 20px;
+  background: var(--petrol);
+  border-color: var(--petrol-hi) var(--night) var(--night) var(--petrol-hi);
+}
+.machine .readout { min-height: 184px; }
+.machine h2 { margin: 0; font: inherit; }
+.result { margin-bottom: 6px; font-size: clamp(2.25rem, 7vw, 3.25rem); line-height: 1; overflow-wrap: anywhere; }
+[data-state="match"] .result { color: #4fd66a; }
+[data-state="fizzle"] .result { color: #ff8a70; }
+.machine .readout a { display: inline-block; padding: 8px 0; color: var(--amber); }
+.flasks { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.flasks label { display: grid; gap: 6px; color: var(--beige-lt); font: 400 .875rem/1.2 var(--pixel); }
+.flasks select {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--beige-lt);
+  border: 3px solid;
+  border-color: var(--night) var(--petrol-hi) var(--petrol-hi) var(--night);
+  border-radius: 0;
+  font: 1rem/1.3 Verdana, Geneva, "DejaVu Sans", sans-serif;
+}
+.flasks .key { min-width: 132px; font-weight: 700; font-size: 1rem; color: var(--beige-lt); background: var(--red-dk); border-color: var(--red) #46100a #46100a var(--red); }
+.flasks .key:hover { background: #942015; }
+
+/* Mashup Lab: the list, MixPhoria and the credits */
+.lab h1 { margin: 0 0 10px -.1em; font: 700 clamp(1.5rem, 6vw, 2rem)/1.1 var(--pixel); letter-spacing: -.04em; }
+.shelf { margin: 20px 0; }
+.shelf li { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 2px solid var(--beige-dk); }
+.shelf h2 { grid-row: span 2; margin: 0; overflow-wrap: anywhere; }
+.parts b { padding: 0 6px; background: var(--ink); color: var(--amber); font: 1.125rem/1 var(--led); }
+.shelf .facts { font-size: .875rem; }
+.mixphoria { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 24px; }
+.mixphoria h2 { grid-column: 1 / -1; }
+.mixphoria-story p + p { margin-top: 1em; }
+.battle { align-self: start; padding: 14px; text-align: center; color: var(--amber); background: var(--ink); border: 4px solid; border-color: var(--beige-dk) var(--beige-lt) var(--beige-lt) var(--beige-dk); font: 1.25rem/1.2 var(--led); }
+.fighter { font-size: 2.25rem; line-height: 1.1; }
+.fighter em { display: block; font-size: 1.25rem; font-style: normal; color: #4fd66a; }
+.versus { color: #ff8a70; }
+.credits dl { margin-top: 12px; }
+.credits dt { font: 400 .875rem/1.4 var(--pixel); color: var(--red-dk); }
+.credits dd + dt { margin-top: 10px; }
+
+@media (max-width: 720px) {
+  .machine, .flasks, .shelf li, .mixphoria { grid-template-columns: minmax(0, 1fr); }
+  .machine picture { justify-self: center; }
+  .battle { margin-top: 16px; }
+}
+@media (max-width: 350px) {
+  .machine { padding-inline: 6px; }
+}

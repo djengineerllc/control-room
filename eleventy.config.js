@@ -9,6 +9,12 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("longDate", (iso) =>
     new Date(iso).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" }));
 
+  // For the Mash Machine: the two-song mashups, then one flask's songs, A to Z
+  eleventyConfig.addFilter("pairsOnly", (mashups) => mashups.filter((m) => m.parts.length === 2));
+  eleventyConfig.addFilter("songs", (pairs, part) => pairs
+    .map((m) => ({ title: m.title, name: m.parts[part] }))
+    .sort((a, b) => a.name.localeCompare(b.name)));
+
   return {
     dir: { input: "src", output: "_site" },
     htmlTemplateEngine: "njk",
