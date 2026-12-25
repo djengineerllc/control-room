@@ -1,0 +1,19 @@
+---
+layout: base.njk
+title: Sent back
+description: The station couldn't take that one.
+permalink: /sent-back/
+---
+{# The form guard sends people here, with the reason after the # #}
+<section class="unit crate">
+  <h1>That one bounced.</h1>
+  <p>It didn't reach the station. Press Back in your browser to fix it, and what you typed should still be there. These are the usual reasons:</p>
+  <ul class="reasons">
+    <li id="links">There was a web or email address in a box meant for words. Links only go in the boxes that ask for one.</li>
+    <li id="address">A link wasn't a full address starting with https://, or it was a shortened one. A playlist has to be on Spotify.</li>
+    <li id="missing">Something needed was left empty.</li>
+    <li id="long">Something was too long.</li>
+    <li id="other">The form didn't come through properly. Open the page again and give it another go.</li>
+  </ul>
+  <p class="more"><a href="/request-line/">The Request Line</a> or <a href="/guestbook/">the guestbook</a></p>
+</section>

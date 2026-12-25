@@ -374,6 +374,32 @@ def save_buttons():
         p.box(14, 11, 1, 2, INK)
         p.box(16, 11, 1, 2, INK)
 
+    # Phill's other places. Drawn from scratch, not the sites' own logos.
+    def globe(p):
+        p.box(4, 4, 23, 23, NIGHT)
+        p.d.ellipse((6, 6, 24, 24), fill=PETROL_HI, outline=BEIGE_LT)
+        p.d.ellipse((11, 6, 19, 24), outline=BEIGE_LT)
+        p.box(7, 15, 17, 1, BEIGE_LT)
+        p.box(15, 7, 1, 17, BEIGE_LT)
+
+    def meter(p):
+        p.box(4, 4, 19, 23, INK)
+        for i, h in enumerate((8, 15, 18, 11)):
+            for y in range(0, h, 3):
+                p.box(6 + i * 4, 24 - y, 3, 2, RED if y > 12 else AMBER if y > 8 else GREEN)
+
+    def telly(p):
+        p.d.line((15, 9, 10, 4), fill=INK)
+        p.d.line((15, 9, 20, 4), fill=INK)
+        p.bevel(5, 9, 21, 17, BROWN, BROWN_LT, BROWN_DK)
+        for i, c in enumerate((BEIGE_LT, AMBER, GREEN, RED, PETROL_HI)):
+            p.box(7 + i * 3, 11, 3, 12, c)
+        p.box(23, 12, 2, 2, BEIGE_LT)
+        p.box(23, 16, 2, 2, BEIGE_LT)
+
+    button("djengr", PETROL, PETROL_HI, NIGHT, "djengr", ".com", AMBER, BEIGE_LT, globe)
+    button("soundcloud", AMBER, "#ffdc94", "#b0741a", "Hear me on", "SoundCloud", INK, INK, meter, (FONT, FONT))
+    button("youtube", BEIGE, BEIGE_LT, BEIGE_DK, "Watch on", "YouTube", INK, RED_DK, telly, (FONT, BOLD))
     button("chrome", BEIGE_DK, BEIGE_LT, GREY, "Best in", "Chrome", INK, INK, bumper, (FONT, BOLD))
     button("firefox", RED_DK, RED, "#46100a", "Best in", "Firefox", BEIGE_LT, AMBER, campfire, (FONT, BOLD))
     button("edge", PETROL, PETROL_HI, NIGHT, "Best in", "Edge", AMBER, BEIGE_LT, cliff, (FONT, BOLD))
@@ -644,6 +670,46 @@ def save_guestbook():
     frames[0].save(OUT / "guestbook.gif", save_all=True, append_images=frames[1:], duration=900, loop=0)
 
 
+def save_patchbay():
+    """A patch bay with cables looping between its sockets."""
+    frames = []
+    for frame in range(4):
+        p = Pen(140, 92, NIGHT)
+        p.bevel(0, 0, 8, 92, GREY_DK, GREY, INK)
+        p.bevel(132, 0, 8, 92, GREY_DK, GREY, INK)
+        for y in range(5, 92, 11):
+            p.box(3, y, 2, 3, INK)
+            p.box(135, y, 2, 3, INK)
+        sockets = {}
+        for row, (top, face, hi, lo) in enumerate(((3, BEIGE, BEIGE_LT, BEIGE_DK), (32, PETROL, PETROL_HI, INK),
+                                                   (61, BEIGE, BEIGE_LT, BEIGE_DK))):
+            p.bevel(8, top, 124, 27, face, hi, lo)
+            for col in range(8):
+                x, y = 20 + col * 14, top + 16
+                p.box(x - 4, top + 4, 7, 3, BEIGE_LT if row == 1 else GREY)
+                p.d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=GREY, outline=INK)
+                p.d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=INK)
+                sockets[row, col] = (x, y)
+            for i in range(2):
+                lit = (frame + row + i * 2) % 4 < 2
+                p.box(125, top + 11 + i * 7, 4, 3, (GREEN if i else AMBER) if lit else INK)
+        for a, b, sag, colour, edge in (((0, 0), (1, 3), 74, RED, RED_DK), ((0, 5), (2, 1), 96, AMBER, "#b0741a"),
+                                        ((0, 2), (0, 6), 58, GREEN, "#23703a"), ((1, 5), (2, 6), 88, RED, RED_DK)):
+            a, b = sockets[a], sockets[b]
+            middle = ((a[0] + b[0]) // 2, sag)
+            for dy, c in ((3, INK), (2, edge), (1, colour), (0, colour)):
+                p.cable((a[0], a[1] + dy), (middle[0], sag + dy), (b[0], b[1] + dy), c)
+            for x, y in (a, b):
+                p.box(x - 3, y - 3, 7, 7, INK)
+                p.box(x - 2, y - 2, 5, 5, colour)
+                p.box(x - 2, y - 2, 2, 2, BEIGE_LT)
+        frames.append(p.im)
+    pal = frames[0].quantize(32)
+    frames = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
+    frames[0].save(OUT / "patchbay-still.png")
+    frames[0].save(OUT / "patchbay.gif", save_all=True, append_images=frames[1:], duration=600, loop=0)
+
+
 def sleeve_1762():
     """Sleeve for Server 1762 (Throne Mix): a throne built from servers."""
     p = Pen(100, 100, RED_DK)
@@ -688,4 +754,5 @@ if __name__ == "__main__":
     save_award()
     save_phone()
     save_guestbook()
+    save_patchbay()
     sleeve_1762()
