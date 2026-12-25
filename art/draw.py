@@ -397,6 +397,16 @@ def save_buttons():
         p.box(23, 12, 2, 2, BEIGE_LT)
         p.box(23, 16, 2, 2, BEIGE_LT)
 
+    # Two halves of two records, one from each corner of the ring
+    def versus(p):
+        p.box(4, 4, 23, 23, INK)
+        for box, start, end, c in (((5, 4, 23, 22), 90, 270, RED), ((7, 8, 25, 26), 270, 90, "#5b7cf5")):
+            for inset in (0, 3, 6):
+                x0, y0, x1, y1 = box
+                p.d.arc((x0 + inset, y0 + inset, x1 - inset, y1 - inset), start, end, fill=c, width=2)
+        p.box(14, 13, 3, 5, BEIGE_LT)
+
+    button("mixphoria", "#2747d6", "#7d95f7", "#14246e", "MixPhoria", "battles", BEIGE_LT, AMBER, versus, (FONT, FONT))
     button("djengr", PETROL, PETROL_HI, NIGHT, "djengr", ".com", AMBER, BEIGE_LT, globe)
     button("soundcloud", AMBER, "#ffdc94", "#b0741a", "Hear me on", "SoundCloud", INK, INK, meter, (FONT, FONT))
     button("youtube", BEIGE, BEIGE_LT, BEIGE_DK, "Watch on", "YouTube", INK, RED_DK, telly, (FONT, BOLD))

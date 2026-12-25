@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkGuestbook, checkRequestLine } from "../lib/checks.js";
+import eleventy from "../eleventy.config.js";
 import formGuard from "../netlify/edge-functions/form-guard.js";
 
 const home = "https://station.example";
@@ -68,4 +69,14 @@ test("the build refuses odd approved entries", () => {
   checkGuestbook([card], { loud: "Loud" });
   assert.throws(() => checkGuestbook([{ ...card, signal: "toString" }], { loud: "Loud" }), /signal/);
   assert.throws(() => checkGuestbook([{ ...card, message: "a\u202eb" }], { loud: "Loud" }), /hidden/);
+});
+
+test("sites on the Links page are the same only if they lead to the same place", () => {
+  const filters = {};
+  const nothing = () => {};
+  eleventy({ addFilter: (name, filter) => { filters[name] = filter; }, addPassthroughCopy: nothing, addWatchTarget: nothing, on: nothing });
+  const count = (...sites) => filters.callerSites([], sites.map((site) => ({ site, dj: "DJ Test", title: "Mix", posted: "2027-01-01" }))).length;
+  assert.equal(count("https://www.Example.com/", "https://example.com"), 1);
+  assert.equal(count("https://example.com/DJ", "https://example.com/DJ/"), 1);
+  assert.equal(count("https://example.com/DJ", "https://example.com/dj"), 2);
 });

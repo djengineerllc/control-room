@@ -400,7 +400,7 @@ a.key-red:hover, button.key-red:hover { background: #942015; }
 .shelf .facts { font-size: .875rem; }
 .mixphoria { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 24px; }
 .mixphoria h2 { grid-column: 1 / -1; }
-.mixphoria-story p + p { margin-top: 1em; }
+.mixphoria-story * + p, .mixphoria-story .hotline-keys { margin-top: 1em; }
 .battle { align-self: start; padding: 14px; text-align: center; color: var(--amber); background: var(--ink); border: 4px solid; border-color: var(--beige-dk) var(--beige-lt) var(--beige-lt) var(--beige-dk); font: 1.25rem/1.2 var(--led); }
 .fighter { font-size: 2.25rem; line-height: 1.1; }
 .fighter em { display: block; font-size: 1.25rem; font-style: normal; color: #4fd66a; }
