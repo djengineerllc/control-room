@@ -1,0 +1,156 @@
+---
+layout: base.njk
+title: The Request Line
+description: Ask for a custom mix, or pick up a request and make one.
+permalink: /request-line/
+script: requests.js
+---
+{% set open = requests | openRequests %}
+{% macro mixFields() %}
+      <label>Mix title<input name="title" maxlength="120" required></label>
+      <label>Link to the mix<input type="url" name="link" maxlength="300" pattern="https://.+" title="A link that starts with https://" required></label>
+      <label>Your DJ name<input name="dj" maxlength="60" required></label>
+{% endmacro %}
+<section class="unit hotline">
+  <picture>
+    <source data-still srcset="/assets/img/phone-still.png" media="(prefers-reduced-motion: reduce)">
+    <img src="/assets/img/phone.gif" width="280" height="184" alt="Pixel art of a red telephone ringing on the desk, next to a pad of requests.">
+  </picture>
+  <div class="hotline-pitch">
+    <h1>The Request Line</h1>
+    <p>Listeners ask for a mix. DJs pick one up and make it. The finished ones go on the wall.</p>
+    <p class="led hotline-count">{% if open.length %}{{ open.length }} open request{% if open.length > 1 %}s{% endif %}{% else %}The lines are open{% endif %}</p>
+    <div class="hotline-keys">
+      <a class="key key-red" href="#request">Request a mix</a>
+      <a class="key" href="#answer">I'm a DJ</a>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="open">
+  <h2 class="big">Open requests</h2>
+  {% if open.length %}
+  <ol class="slips">
+    {% for request in open %}
+    <li class="slip" id="request-{{ request.id }}">
+      <h3>No. {{ request.id }}, from {{ request.from }}</h3>
+      <dl>
+        {% if request.songs.length %}<dt>Songs</dt><dd>{% for song in request.songs %}{{ song }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
+        {% if request.theme %}<dt>Theme</dt><dd>{{ request.theme }}</dd>{% endif %}
+        {% if request.who %}<dt>Made for</dt><dd>{{ request.who }}</dd>{% endif %}
+        {% if request.playlist %}<dt>Playlist</dt><dd><a href="{{ request.playlist | webLink }}" rel="nofollow">Open it on Spotify</a></dd>{% endif %}
+        {% if request.note %}<dt>Note</dt><dd>{{ request.note }}</dd>{% endif %}
+      </dl>
+      {# Netlify knows this form by the name of the full one further down #}
+      <details class="reply">
+        <summary class="key">Send in a mix<span class="visually-hidden"> for request {{ request.id }}</span></summary>
+        <form class="paper" method="POST" action="/request-line/thanks/">
+          <input type="hidden" name="form-name" value="mix-answer">
+          <input type="hidden" name="request" value="{{ request.id }}">
+          <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
+          {{ mixFields() }}
+          <button class="key key-red" type="submit">Send mix</button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>Nothing on the pad yet. <a href="#request">Be the first to call in.</a></p>
+  {% endif %}
+</section>
+
+<div class="desks">
+  <section class="unit" id="request">
+    <h2 class="big">Request a mix</h2>
+    <p>Give the DJ something to work from. Fill in one of these or all of them.</p>
+    <form class="paper" id="ask" name="mix-request" method="POST" action="/request-line/thanks/" data-netlify="true" netlify-honeypot="station-id">
+      <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
+      <label>Songs <small>One per line</small><textarea name="songs" rows="4" maxlength="1000" data-idea></textarea></label>
+      <label>A theme <small>Haunted house, road trip, anything</small><input name="theme" maxlength="120" data-idea></label>
+      <label>A person or username <small>Who it's for, and a bit about them</small><input name="who" maxlength="200" data-idea></label>
+      <label>A Spotify playlist <small>Paste the link to a public playlist</small><input type="url" name="playlist" maxlength="300" pattern="https://(open\.spotify\.com/.*playlist/.+|spotify\.link/.+)" title="A link that starts with https://open.spotify.com/playlist/" data-idea></label>
+      <label>Note to the DJ <small>Optional</small><textarea name="note" rows="2" maxlength="500"></textarea></label>
+      <label>Your name or handle<input name="from" maxlength="60" required></label>
+      <p class="small-print">What you write here can go on this page, so leave out anything private. The station reads every request first.</p>
+      <button class="key key-red" type="submit">Send request</button>
+    </form>
+  </section>
+
+  <section class="unit" id="answer">
+    <h2 class="big">Send in your mix</h2>
+    <p>Made one for a request, or for somebody you know? Put it on SoundCloud, YouTube or anywhere people can play it, then send the link.</p>
+    <form class="paper" name="mix-answer" method="POST" action="/request-line/thanks/" data-netlify="true" netlify-honeypot="station-id">
+      <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
+      {% if requests.length %}
+      <label>Who's it for?
+        <select name="request" id="answer-request" autocomplete="off">
+          {% for request in requests %}<option value="{{ request.id }}">{{ request.from }}, request No. {{ request.id }}{% if request.theme %}: {{ request.theme }}{% endif %}</option>
+          {% endfor %}
+          <option value="none">Somebody else (a dedication)</option>
+        </select>
+      </label>
+      <label id="answer-for">Their name <small>Only if you picked somebody else</small><input name="for" maxlength="120"></label>
+      {% else %}
+      <input type="hidden" name="request" value="none">
+      <label>Who's it for?<input name="for" maxlength="120" required></label>
+      {% endif %}
+      {{ mixFields() }}
+      <p class="small-print">The station checks every mix before it goes on the wall.</p>
+      <button class="key key-red" type="submit">Send mix</button>
+    </form>
+  </section>
+</div>
+
+<section class="unit" id="fulfilled">
+  <h2 class="big">Fulfilled</h2>
+  <p>Mixes made for somebody. The first ones are dedications I made before the line opened.</p>
+  <ul class="wall">
+    {% for mix in requests | fulfilled(dedications) %}
+    <li>{% include "fulfilled.njk" %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="unit lab" id="mashups">
+  <h2 class="big">From the mashup crate</h2>
+  <p>Two songs go in, one comes out. Sometimes three go in. These are some of my mashups and what's in them. The titles play on SoundCloud or YouTube.</p>
+  <ul class="shelf">
+    {% for mashup in mashups %}
+    <li>
+      <h3><a href="{{ mashup.link }}">{{ mashup.title }}</a></h3>
+      <p class="parts">{% for part in mashup.parts %}<span>{{ part }}</span>{% if not loop.last %} <b>vs</b> {% endif %}{% endfor %}</p>
+      <p class="facts">{% if mashup.season %}{{ mashup.season }}, posted{% else %}Posted{% endif %} <time datetime="{{ mashup.posted }}">{{ mashup.posted | longDate }}</time></p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="more">There's more in the pile: <a href="https://soundcloud.com/djengineer2021">all my uploads on SoundCloud</a>.</p>
+</section>
+
+<section class="unit mixphoria">
+  <h2>The MixPhoria files</h2>
+  <div class="mixphoria-story">
+    <p>I used to run MixPhoria, a mashup battle site. DJs sent in their mixes, and people voted on them.</p>
+    <p>It was on the air by August 2007, when <a href="https://en.wikipedia.org/w/index.php?diff=152460589">somebody added it to Wikipedia's mashup article</a>. An editor took it out about eight hours later. The next day it was back.</p>
+    <p>In February 2008 the mashup artist Colatron <a href="http://www.colatron.co.uk/2008/02/">wrote about going up against DJ Earworm</a> there, and losing. They still said they "love the concept".</p>
+  </div>
+  <div class="battle">
+    <p class="battle-title">From the archive</p>
+    <p class="fighter">Colatron</p>
+    <p class="versus">vs</p>
+    <p class="fighter">DJ Earworm <em>Winner</em></p>
+  </div>
+</section>
+
+<section class="unit credits">
+  <h2>Out in the wild</h2>
+  <p>My mashups that landed on other people's compilations.</p>
+  <dl>
+    <dt>Vampire Nation</dt>
+    <dd>The Bride of Monster Mashup</dd>
+    <dt>Jumpin' Candy Werewolf Creeps</dt>
+    <dd>Night of the Living Monster Mashup</dd>
+    <dt>Fergie's Christmas Poo Mash</dt>
+    <dd><a href="https://soundcloud.com/djengineer2021/mashup-industries-winter-wondermash-fully-mixed">Mashup Industries: Winter Wondermash</a></dd>
+  </dl>
+</section>

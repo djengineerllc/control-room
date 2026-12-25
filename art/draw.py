@@ -519,6 +519,66 @@ def save_award():
     p.im.quantize(32).save(OUT / "award.png")
 
 
+def save_phone():
+    """The studio phone. It shakes and flashes while it rings, then rests."""
+    frames = []
+    for shake in (-1, 1, -1, 1, 0, 0, 0, 0):
+        ringing = shake != 0
+        p = Pen(140, 92, NIGHT)
+        for y in range(6, 70, 10):
+            p.box(0, y, 140, 1, DARK)
+        for x in range(9, 140, 14):
+            p.box(x, 0, 1, 70, DARK)
+        p.box(0, 70, 140, 22, BROWN)
+        p.box(0, 70, 140, 2, BROWN_LT)
+        p.box(0, 82, 140, 1, BROWN_DK)
+
+        # Line lamp on the wall
+        p.bevel(60, 8, 20, 12, GREY_DK, GREY, INK)
+        p.box(64, 11, 12, 6, RED if ringing else "#4a1610")
+
+        # Pad of requests, with a pencil
+        p.box(97, 46, 34, 36, BEIGE_DK)
+        p.box(95, 44, 34, 36, BEIGE_LT)
+        p.box(95, 44, 34, 6, RED_DK)
+        for i, w in enumerate((24, 18, 26, 14)):
+            p.box(99, 55 + i * 6, w, 1, GREY)
+        p.d.line((104, 84, 128, 74), fill=AMBER, width=3)
+        p.box(102, 84, 2, 2, INK)
+
+        # The phone
+        cx = 46
+        p.d.polygon((cx - 20, 48, cx + 20, 48, cx + 32, 80, cx - 32, 80), fill=RED, outline=INK)
+        p.box(cx - 31, 77, 63, 3, RED_DK)
+        p.d.ellipse((cx - 14, 50, cx + 14, 76), fill=BEIGE_LT, outline=INK)
+        for i in range(9):
+            a = math.radians(-60 + i * 36)
+            p.box(round(cx - 1 + 9 * math.cos(a)), round(62 + 9 * math.sin(a)), 3, 3, INK)
+        p.d.ellipse((cx - 4, 59, cx + 4, 67), fill=AMBER)
+        hx, hy = cx + shake, 36 - (3 if ringing else 0)
+        p.box(cx - 14, 43, 5, 6, INK)
+        p.box(cx + 10, 43, 5, 6, INK)
+        p.box(hx - 27, hy, 55, 8, INK)
+        p.box(hx - 26, hy + 1, 53, 6, RED)
+        p.box(hx - 26, hy + 1, 53, 1, "#f2705a")
+        for x in (hx - 31, hx + 18):
+            p.box(x, hy, 14, 14, INK)
+            p.box(x + 1, hy + 1, 12, 12, RED)
+            p.box(x + 1, hy + 10, 12, 3, RED_DK)
+        if ringing:
+            for side in (-1, 1):
+                for r in (7, 13):
+                    x = cx + side * (30 + r)
+                    p.d.line((x, 30 - r // 2, x + side * 3, 25 - r // 2), fill=AMBER, width=2)
+                    p.d.line((x, 44, x + side * 4, 44), fill=AMBER, width=2)
+        frames.append(p.im)
+    pal = frames[0].quantize(32)
+    frames = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
+    frames[0].save(OUT / "phone-still.png")
+    frames[0].save(OUT / "phone.gif", save_all=True, append_images=frames[1:],
+                   duration=[110, 110, 110, 110, 500, 500, 500, 500], loop=0)
+
+
 def sleeve_1762():
     """Sleeve for Server 1762 (Throne Mix): a throne built from servers."""
     p = Pen(100, 100, RED_DK)
@@ -561,4 +621,5 @@ if __name__ == "__main__":
     tonearm()
     save_signs()
     save_award()
+    save_phone()
     sleeve_1762()
