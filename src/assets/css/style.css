@@ -445,7 +445,9 @@ a.key-red:hover, button.key-red:hover { background: #942015; }
 .stations { display: grid; margin-top: 14px; }
 .stations li { display: grid; grid-template-columns: 88px 170px minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 2px solid var(--beige-dk); }
 .stations h3 { font: 700 1rem/1.3 var(--pixel); }
-#add .hotline-keys { margin-top: 16px; }
+.how { margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--beige-dk); }
+.how h3 { font: 700 1rem/1.3 var(--pixel); }
+.how ol { display: grid; gap: 8px; margin: 12px 0; padding-left: 1.75em; list-style: decimal; }
 .done .address { margin-bottom: 6px; }
 
 /* Where a form goes when the guard turns it down. The reason lights up. */

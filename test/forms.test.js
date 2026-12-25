@@ -6,7 +6,7 @@ import formGuard from "../netlify/edge-functions/form-guard.js";
 
 const home = "https://station.example";
 const mix = { "form-name": "mix-answer", "station-id": "", request: "none", for: "Sam", title: "Night Mix", link: "https://soundcloud.com/a/b", dj: "DJ Test", site: "" };
-const ask = { "form-name": "mix-request", "station-id": "", songs: "One\r\nTwo", theme: "", who: "", playlist: "", note: "", from: "Sam", site: "" };
+const ask = { "form-name": "mix-request", "station-id": "", songs: "One\r\nTwo", theme: "", who: "", playlist: "", note: "", from: "Sam" };
 const sign = { "form-name": "guestbook", "station-id": "", from: "Sam", place: "", message: "Loud up here. Great show" };
 
 // Where the guard sends an entry, or "in" if it lets it through
@@ -36,6 +36,7 @@ test("spam is sent back", async () => {
   assert.equal(await send(sign), "other");
   assert.equal(await send({ ...mix, "form-name": "constructor" }), "other");
   assert.equal(await send({ ...mix, extra: "1" }), "other");
+  assert.equal(await send({ ...ask, site: "https://a.com" }), "other", "only DJs leave a site");
   assert.equal(await send("dj=a&dj=b&form-name=mix-answer", { type: "application/x-www-form-urlencoded" }), "other");
   assert.equal(await send("{}", { type: "application/json" }), "other");
   assert.equal(await send({ ...ask, note: "cheap pills at http://spam.example" }), "links");
@@ -58,7 +59,8 @@ test("the build refuses odd approved entries", () => {
   checkRequestLine([request], [{ ...done, for: "Sam" }]);
   const bad = (change, words) => assert.throws(() => checkRequestLine([{ ...request, ...change }], []), words);
   bad({ note: "see www.spam.example" }, /web address/);
-  bad({ site: "http://a.com" }, /https/);
+  bad({ site: "https://a.com" }, /doesn't belong/);
+  bad({ mixes: [{ ...done, site: "http://a.com" }] }, /https/);
   bad({ email: "x" }, /doesn't belong/);
   bad({ posted: "2027-02-31" }, /date/);
   bad({ songs: [] }, /needs songs/);
@@ -75,7 +77,7 @@ test("sites on the Links page are the same only if they lead to the same place",
   const filters = {};
   const nothing = () => {};
   eleventy({ addFilter: (name, filter) => { filters[name] = filter; }, addPassthroughCopy: nothing, addWatchTarget: nothing, on: nothing });
-  const count = (...sites) => filters.callerSites([], sites.map((site) => ({ site, dj: "DJ Test", title: "Mix", posted: "2027-01-01" }))).length;
+  const count = (...sites) => filters.djSites([], sites.map((site) => ({ site, dj: "DJ Test", title: "Mix", posted: "2027-01-01" }))).length;
   assert.equal(count("https://www.Example.com/", "https://example.com"), 1);
   assert.equal(count("https://example.com/DJ", "https://example.com/DJ/"), 1);
   assert.equal(count("https://example.com/DJ", "https://example.com/dj"), 2);

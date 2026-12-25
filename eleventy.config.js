@@ -38,23 +38,18 @@ export default function (eleventyConfig) {
   // The guestbook, newest first
   eleventyConfig.addFilter("guestbookEntries", (entries) => entries.toSorted((a, b) => byNewest(a, b) || b.id - a.id));
 
-  // Everyone who left a site with an approved request or mix, newest first.
-  // Each site is listed once, with everything its owner sent in.
-  eleventyConfig.addFilter("callerSites", (requests, dedications) => {
+  // Every DJ who left a site with an approved mix, newest first. Each site is
+  // listed once, with all the mixes its owner sent in.
+  eleventyConfig.addFilter("djSites", (requests, dedications) => {
     const sites = new Map();
-    const add = ({ site, posted }, name, kind, what) => {
-      if (!site) return;
+    for (const { site, dj, title, posted } of requests.flatMap((r) => r.mixes ?? []).concat(dedications)) {
+      if (!site) continue;
       const key = sameSite(site);
-      if (!sites.has(key)) sites.set(key, { name, link: site, posted, mixes: [], requests: [] });
+      if (!sites.has(key)) sites.set(key, { name: dj, link: site, posted, mixes: [] });
       const entry = sites.get(key);
-      entry[kind].push(what);
-      if (posted > entry.posted) Object.assign(entry, { name, posted });
-    };
-    for (const request of requests) {
-      add(request, request.from, "requests", request.id);
-      for (const mix of request.mixes ?? []) add(mix, mix.dj, "mixes", mix.title);
+      entry.mixes.push(title);
+      if (posted > entry.posted) Object.assign(entry, { name: dj, posted });
     }
-    for (const mix of dedications) add(mix, mix.dj, "mixes", mix.title);
     return [...sites.values()].sort(byNewest);
   });
 

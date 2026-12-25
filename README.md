@@ -46,7 +46,6 @@ and `posted` are required, plus at least one idea:
       "who": "",
       "playlist": "https://open.spotify.com/playlist/...",
       "note": "",
-      "site": "https://...",
       "mixes": []
     }
 
@@ -58,8 +57,8 @@ to the Fulfilled wall, and the newest three show on the homepage:
 Mixes made for someone without a request go in `dedications.json`, with a
 `for` name.
 
-`site` is the sender's own DJ site or page, and can be left out. Any `site` here
-shows up on the Links page by itself, once per address. Open it before adding
+`site` is the DJ's own site or page, and can be left out. Only mixes have one, so
+the Links page is just for DJs. It shows up there by itself, once per address. Open it before adding
 it: the checks can't tell what is on the page.
 
 ## The Guestbook
