@@ -450,6 +450,19 @@ a.key-red:hover, button.key-red:hover { background: #942015; }
 .how ol { display: grid; gap: 8px; margin: 12px 0; padding-left: 1.75em; list-style: decimal; }
 .done .address { margin-bottom: 6px; }
 
+/* The Desk, where entries get approved */
+.desk-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.desk-top h1 { margin-left: -.1em; font: 700 clamp(1.5rem, 6vw, 2rem)/1.1 var(--pixel); letter-spacing: -.04em; }
+#sign-in { margin-top: 14px; }
+.big .led { padding: 0 8px; font-size: 1.5rem; }
+.tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); align-items: start; gap: 16px; margin-top: 14px; }
+.tray dd { white-space: pre-line; }
+.tray [data-kind="mix-answer"] { border-color: var(--amber); }
+.tray [data-kind="guestbook"] { border-color: var(--petrol-hi); }
+.tray-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.problem { padding: 8px 12px; background: var(--amber); }
+[inert] { opacity: .6; }
+
 /* Where a form goes when the guard turns it down. The reason lights up. */
 .reasons { display: grid; gap: 8px; margin: 16px 0; }
 .reasons li { padding: 8px 12px; border-left: 6px solid var(--beige-dk); }

@@ -1,0 +1,39 @@
+---
+layout: base.njk
+title: The Desk
+description: Where the station approves what goes on air.
+permalink: /desk/
+script: desk.js
+private: true
+---
+<section class="unit" id="desk">
+  <div class="desk-top">
+    <h1>The Desk</h1>
+    <button class="key" type="button" id="sign-out" hidden>Sign out</button>
+  </div>
+  <p id="desk-status" role="status">Opening the desk...</p>
+  <noscript><p>The desk needs JavaScript. The rest of the station doesn't.</p></noscript>
+  <button class="key key-red" type="button" id="sign-in" hidden>Sign in with Google</button>
+</section>
+
+<section class="unit" id="waiting" hidden>
+  <h2 class="big" tabindex="-1">Waiting <span class="led" id="waiting-count"></span></h2>
+  <p id="waiting-empty">Nothing's waiting. New entries show up here by themselves.</p>
+  <ul class="tray" id="waiting-list"></ul>
+</section>
+
+<section class="unit" id="up" hidden>
+  <h2 class="big" tabindex="-1">On the site <span class="led" id="up-count"></span></h2>
+  <p id="up-empty">Nothing approved here yet.</p>
+  <p class="small-print" id="up-note">Taking something down moves it back to Waiting. A request brings its mixes with it.</p>
+  <ul class="tray" id="up-list"></ul>
+</section>
+
+<template id="item">
+  <li class="slip">
+    <h3></h3>
+    <dl></dl>
+    <p class="problem" role="alert" hidden></p>
+    <div class="tray-keys"></div>
+  </li>
+</template>
