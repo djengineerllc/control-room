@@ -1,7 +1,6 @@
 // What the approval page talks to. Every call checks who is asking.
 import { setTimeout as wait } from "node:timers/promises";
 import { purgeCache } from "@netlify/cache";
-import { getIdentityConfig, getUser } from "@netlify/identity";
 import { readFiles } from "../../lib/render.js";
 import { deleteWaiting, listWaiting, readWaiting, readWall, saveWaiting, saveWall } from "../../lib/storage.js";
 import { approve, takeDown } from "../../lib/wall.js";
@@ -10,17 +9,25 @@ const answer = (status, body) => Response.json(body, { status, headers: { "Cache
 const busy = () => answer(409, { error: "The desk changed in another window. Reload the page and try again." });
 const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Says why this visitor can't use the desk, or nothing if they can
-async function turnAway() {
-  const user = await getUser();
-  // Only Netlify's sign-in service can say when an account was confirmed. If it
-  // couldn't be asked, this is missing, and nobody gets in.
-  if (!user?.email || !user.confirmedAt) return answer(401, { error: "Sign in to open the desk." });
+// Says why this visitor can't use the desk, or nothing if they can. It asks
+// Netlify's sign-in service directly. getUser() from @netlify/identity can fall
+// back to details that don't say if the account was ever confirmed.
+async function turnAway(request, cookies) {
+  const identity = new URL("/.netlify/identity", request.url).href;
+  const token = cookies.get("nf_jwt");
+  if (!token) return answer(401, { error: "Sign in to open the desk." });
+  const reply = await fetch(`${identity}/user`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!reply.ok) {
+    console.warn(`The sign-in service answered ${reply.status}`);
+    return answer(401, { error: `Netlify didn't accept that sign-in (${reply.status}). Try signing in again.` });
+  }
+  const user = await reply.json();
+  if (!user.email || !user.confirmed_at) return answer(403, { error: "Netlify hasn't confirmed this account yet. Open the invitation it sent, or invite the address again." });
   const owner = process.env.STATION_OWNER;
   if (!owner) return answer(503, { error: "The desk doesn't know its owner yet. Add STATION_OWNER in Netlify, then publish again." });
   if (!sameEmail(user.email, owner)) return answer(403, { error: `${user.email} can't open this desk. Sign out, then use the station's own account.` });
   // With open sign-ups, somebody could register the owner's address first
-  const settings = await fetch(`${getIdentityConfig().url}/settings`);
+  const settings = await fetch(`${identity}/settings`);
   if (!settings.ok) throw new Error(`Identity settings answered ${settings.status}`);
   if ((await settings.json()).disable_signup !== true) {
     return answer(503, { error: "Sign-ups are open to anyone. Set registration to \"Invite only\" under Identity in Netlify, and the desk will open." });
@@ -95,12 +102,12 @@ async function openDesk() {
   return answer(200, { waiting, more: total - items.length, up: wall.items.toReversed(), signals: readFiles().signals });
 }
 
-export default async function desk(request) {
+export default async function desk(request, { cookies }) {
   try {
     if (request.method === "PUT" && request.headers.get("origin") !== new URL(request.url).origin) {
       return answer(403, { error: "That didn't come from the desk." });
     }
-    const refusal = await turnAway();
+    const refusal = await turnAway(request, cookies);
     if (refusal) return refusal;
     if (request.method === "GET") return await openDesk();
     const { action, keys } = await request.json().catch(() => ({}));
