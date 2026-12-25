@@ -1,6 +1,6 @@
 {# One fulfilled mix. Set `mix` first. #}
 <div class="done">
-  <h3><a href="{{ mix.link | webLink }}">{{ mix.title }}</a>{% if mix.new %}
+  <h3><a href="{{ mix.link }}" rel="nofollow ugc">{{ mix.title }}</a>{% if mix.new %}
     <picture>
       <source data-still srcset="/assets/img/new-still.png" media="(prefers-reduced-motion: reduce)">
       <img src="/assets/img/new.gif" width="96" height="48" alt="New!">

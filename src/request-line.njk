@@ -6,10 +6,12 @@ permalink: /request-line/
 script: requests.js
 ---
 {% set open = requests | openRequests %}
+{% macro siteField(label) %}<label>{{ label }} <small>Optional. It goes on the Links page, next to your name</small><input type="url" name="site" maxlength="300" pattern="https://.+" title="A link that starts with https://"></label>{% endmacro %}
 {% macro mixFields() %}
       <label>Mix title<input name="title" maxlength="120" required></label>
       <label>Link to the mix<input type="url" name="link" maxlength="300" pattern="https://.+" title="A link that starts with https://" required></label>
       <label>Your DJ name<input name="dj" maxlength="60" required></label>
+      {{ siteField("Your DJ site or page") }}
 {% endmacro %}
 <section class="unit hotline">
   <picture>
@@ -38,7 +40,7 @@ script: requests.js
         {% if request.songs.length %}<dt>Songs</dt><dd>{% for song in request.songs %}{{ song }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>{% endif %}
         {% if request.theme %}<dt>Theme</dt><dd>{{ request.theme }}</dd>{% endif %}
         {% if request.who %}<dt>Made for</dt><dd>{{ request.who }}</dd>{% endif %}
-        {% if request.playlist %}<dt>Playlist</dt><dd><a href="{{ request.playlist | webLink }}" rel="nofollow">Open it on Spotify</a></dd>{% endif %}
+        {% if request.playlist %}<dt>Playlist</dt><dd><a href="{{ request.playlist }}" rel="nofollow ugc">Open it on Spotify</a></dd>{% endif %}
         {% if request.note %}<dt>Note</dt><dd>{{ request.note }}</dd>{% endif %}
       </dl>
       {# Netlify knows this form by the name of the full one further down #}
@@ -66,12 +68,13 @@ script: requests.js
     <p>Give the DJ something to work from. Fill in one of these or all of them.</p>
     <form class="paper" id="ask" name="mix-request" method="POST" action="/request-line/thanks/" data-netlify="true" netlify-honeypot="station-id">
       <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
-      <label>Songs <small>One per line</small><textarea name="songs" rows="4" maxlength="1000" data-idea></textarea></label>
+      <label>Songs <small>One per line. Names, not links</small><textarea name="songs" rows="4" maxlength="1000" data-idea></textarea></label>
       <label>A theme <small>Haunted house, road trip, anything</small><input name="theme" maxlength="120" data-idea></label>
       <label>A person or username <small>Who it's for, and a bit about them</small><input name="who" maxlength="200" data-idea></label>
       <label>A Spotify playlist <small>Paste the link to a public playlist</small><input type="url" name="playlist" maxlength="300" pattern="https://(open\.spotify\.com/.*playlist/.+|spotify\.link/.+)" title="A link that starts with https://open.spotify.com/playlist/" data-idea></label>
       <label>Note to the DJ <small>Optional</small><textarea name="note" rows="2" maxlength="500"></textarea></label>
       <label>Your name or handle<input name="from" maxlength="60" required></label>
+      {{ siteField("Your site or DJ page") }}
       <p class="small-print">What you write here can go on this page, so leave out anything private. The station reads every request first.</p>
       <button class="key key-red" type="submit">Send request</button>
     </form>

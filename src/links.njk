@@ -1,0 +1,62 @@
+---
+layout: base.njk
+title: Links
+description: DJ Engineer's other sites, and the DJs and listeners who call in to the station.
+permalink: /links/
+---
+{% set callers = requests | callerSites(dedications) %}
+<section class="unit hotline">
+  <picture>
+    <source data-still srcset="/assets/img/patchbay-still.png" media="(prefers-reduced-motion: reduce)">
+    <img src="/assets/img/patchbay.gif" width="280" height="184" alt="Pixel art of a patch bay in a rack: rows of sockets with red, amber and green cables looping between them.">
+  </picture>
+  <div class="hotline-pitch">
+    <h1>Links</h1>
+    <p>Where else to find me, and the DJs and listeners who call in. Plug in and see where it goes.</p>
+    <div class="hotline-keys">
+      <a class="key key-red" href="#callers">Who's calling in</a>
+      <a class="key" href="#add">Add your site</a>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="mine">
+  <h2 class="big">My other stations</h2>
+  <ul class="stations">
+    {% for place in links %}
+    <li>
+      <img src="/assets/img/{{ place.badge }}" width="88" height="31" alt="">
+      <h3><a href="{{ place.link }}" rel="me">{{ place.name }}</a></h3>
+      <p>{{ place.about }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="unit" id="callers">
+  <h2 class="big">Friends of the station</h2>
+  {% if callers.length %}
+  <p>They sent in a mix or a request, and left their address.</p>
+  <ul class="wall">
+    {% for caller in callers %}
+    <li class="done">
+      <h3><a href="{{ caller.link }}" rel="nofollow ugc"><bdi>{{ caller.name }}</bdi></a></h3>
+      <p class="address">{{ caller.link | shortLink }}</p>
+      {% if caller.mixes.length %}<p>Mixed {{ caller.mixes | join(", ") }}</p>{% endif %}
+      {% if caller.requests.length %}<p>Called in request No. {{ caller.requests | join(", No. ") }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nobody's plugged in yet. <a href="#add">The first socket is yours.</a></p>
+  {% endif %}
+</section>
+
+<section class="unit" id="add">
+  <h2 class="big">Get your site on here</h2>
+  <p>Send in a mix or ask for one on The Request Line, and put your DJ site or page in the form. The station opens every link before it goes up.</p>
+  <div class="hotline-keys">
+    <a class="key key-red" href="/request-line/#answer">Send in a mix</a>
+    <a class="key" href="/request-line/#request">Request a mix</a>
+  </div>
+</section>

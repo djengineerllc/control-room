@@ -6,6 +6,7 @@ station run from a server closet. Built with Eleventy for Netlify.
     npm install
     npm start        # local server with reload
     npm run build    # writes _site/
+    npm test         # checks the form rules
 
 ## Where things are
 
@@ -20,6 +21,7 @@ station run from a server closet. Built with Eleventy for Netlify.
 - `src/_data/mashups.json`: the mashups on The Request Line page. `parts` is
   the songs that went in.
 - `src/_data/requests.json` and `dedications.json`: see below.
+- `src/_data/links.json`: DJ Engineer's own sites on the Links page.
 - `src/_includes/`: the shared layout, header, footer and ring banner.
 - `art/draw.py`: draws all the pixel art into `src/assets/img`. Only needed to
   change the art (`pip install pillow fonttools brotli`).
@@ -42,15 +44,21 @@ and `posted` are required, plus at least one idea:
       "who": "",
       "playlist": "https://open.spotify.com/playlist/...",
       "note": "",
+      "site": "https://...",
       "mixes": []
     }
 
 To approve a DJ's mix, add it to that request's `mixes`. The request then moves
 to the Fulfilled wall, and the newest three show on the homepage:
 
-    { "title": "", "dj": "", "link": "https://...", "posted": "2027-01-20", "new": true }
+    { "title": "", "dj": "", "link": "https://...", "site": "https://...", "posted": "2027-01-20", "new": true }
 
-Mixes made for someone without a request go in `dedications.json`.
+Mixes made for someone without a request go in `dedications.json`, with a
+`for` name.
+
+`site` is the sender's own DJ site or page, and can be left out. Any `site` here
+shows up on the Links page by itself, once per address. Open it before adding
+it: the checks can't tell what is on the page.
 
 ## The Guestbook
 
@@ -74,6 +82,29 @@ too much text.
 
 Delete submissions from Netlify once they are approved or turned down, so
 visitors' messages aren't kept longer than needed.
+
+## Spam
+
+Every form goes through the same steps:
+
+1. A hidden box called `station-id` catches simple bots.
+2. `netlify/edge-functions/form-guard.js` checks each entry on the server. It
+   turns away entries that didn't come from this site's own pages, have links
+   where they don't belong, use shortened links, or are too long or incomplete.
+   People who made an honest mistake land on `/sent-back/`, which says why.
+3. `netlify/edge-functions/form-limit.js` allows 10 tries a minute from one
+   address.
+4. Netlify's own spam filter sorts what is left. Look in its spam list now and
+   then, since real entries can land there.
+5. Nothing shows until it is added here by hand, and the build stops if an added
+   entry breaks the rules.
+
+The rules are in `lib/entries.js`. When a form gets a new box, add it there too,
+or the guard will send every entry back. If the guard itself fails, entries go
+straight to step 4.
+
+After the first deploy, send one good entry through each form and one with a web
+address in the note, to see that the good ones arrive and the other is sent back.
 
 ## Security headers
 

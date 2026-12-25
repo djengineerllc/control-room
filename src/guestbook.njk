@@ -4,7 +4,7 @@ title: Guestbook
 description: Sign the guestbook and say where you're listening from.
 permalink: /guestbook/
 ---
-{% set entries = guestbook | guestbookEntries(signals) %}
+{% set entries = guestbook | guestbookEntries %}
 <section class="unit hotline">
   <picture>
     <source data-still srcset="/assets/img/guestbook-still.png" media="(prefers-reduced-motion: reduce)">

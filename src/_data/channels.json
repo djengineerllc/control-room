@@ -27,7 +27,7 @@
   {
     "name": "Links",
     "url": "/links/",
-    "live": false,
-    "about": "Other places worth tuning in to."
+    "live": true,
+    "about": "My other sites, and the DJs and listeners who call in."
   }
 ]

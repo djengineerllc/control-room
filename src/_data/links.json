@@ -1,0 +1,20 @@
+[
+  {
+    "name": "djengr.com",
+    "link": "https://www.djengr.com/",
+    "badge": "btn-djengr.gif",
+    "about": "My other site."
+  },
+  {
+    "name": "SoundCloud",
+    "link": "https://soundcloud.com/djengineer2021",
+    "badge": "btn-soundcloud.gif",
+    "about": "My mixes and mashups, all in one pile."
+  },
+  {
+    "name": "YouTube",
+    "link": "https://www.youtube.com/@djengineeer",
+    "badge": "btn-youtube.gif",
+    "about": "Some of my mashups are over here too."
+  }
+]

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "eleventy --serve",
-    "build": "eleventy"
+    "build": "eleventy",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22"
