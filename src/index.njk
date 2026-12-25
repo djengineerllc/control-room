@@ -1,0 +1,44 @@
+---
+layout: base.njk
+---
+<div class="window">
+  <picture>
+    <source data-still srcset="/assets/img/closet-still.png" media="(prefers-reduced-motion: reduce)">
+    <img src="/assets/img/closet.gif" width="440" height="150" alt="Pixel art of a server closet: racks of blinking servers, two turntables and a mixer on a desk, a red On Air sign, and a pirate flag with a skull in headphones.">
+  </picture>
+</div>
+
+<div class="bays">
+  <section class="unit welcome">
+    <h1>You found the signal.</h1>
+    <p>This is DJ Engineer, broadcasting from the closet where the servers live. I play mixes and mashups. I'm also a computer engineer, and I work in AI. All of it goes out from here.</p>
+    <p>I used to run MixPhoria, a mashup battle site. DJs sent in their mixes, and people voted on them. One battle put Colatron up against DJ Earworm.</p>
+    <p>My own mashups turned up on the Monster Mashup Halloween compilations and on Mashup Industries' Winter Wondermash.</p>
+    <p>Turn it up. The fans are loud in here.</p>
+  </section>
+
+  <aside class="unit operator">
+    <h2>Station operator</h2>
+    <dl>
+      <dt>Handle</dt>
+      <dd>DJ Engineer</dd>
+      <dt>Plays</dt>
+      <dd>Mixes and mashups</dd>
+      <dt>Trade</dt>
+      <dd>Computer engineer, working in AI</dd>
+    </dl>
+  </aside>
+</div>
+
+<section class="unit guide">
+  <h2>What's on the dial</h2>
+  <ol start="2">
+    {% for channel in channels %}{% if channel.about %}
+    <li>
+      <span class="led" aria-hidden="true">{{ loop.index }}</span>
+      <h3>{% if channel.live %}<a href="{{ channel.url }}">{{ channel.name }}</a>{% else %}{{ channel.name }}{% endif %}</h3>
+      <p>{{ channel.about }}{% if not channel.live %} <em>Soon.</em>{% endif %}</p>
+    </li>
+    {% endif %}{% endfor %}
+  </ol>
+</section>

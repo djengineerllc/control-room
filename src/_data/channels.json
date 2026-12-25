@@ -1,0 +1,33 @@
+[
+  { "name": "Home", "url": "/", "live": true },
+  {
+    "name": "The Booth",
+    "url": "/booth/",
+    "live": false,
+    "about": "The mix player. You press play; nothing starts by itself."
+  },
+  {
+    "name": "Mashup Lab",
+    "url": "/mashup-lab/",
+    "live": false,
+    "about": "Two songs go in, one comes out."
+  },
+  {
+    "name": "Server Room",
+    "url": "/server-room/",
+    "live": false,
+    "about": "Computer engineering and AI projects."
+  },
+  {
+    "name": "Guestbook",
+    "url": "/guestbook/",
+    "live": false,
+    "about": "Sign in and say where you're listening from."
+  },
+  {
+    "name": "Links",
+    "url": "/links/",
+    "live": false,
+    "about": "Other places worth tuning in to."
+  }
+]

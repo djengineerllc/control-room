@@ -1,0 +1,15 @@
+{# Set ringUrl in src/_data/site.json when the ring goes live. The paths below
+   are a guess: check them against the ring before turning it on. #}
+{% set ringStops = ["Prev", "Random", "Next", "Beatmatch"] %}
+<section class="ring" aria-labelledby="ring-name">
+  <div class="ring-title">
+    <h2 id="ring-name">Crossfade Ring</h2>
+    <p>{% if site.ringUrl %}This station is part of the ring.{% else %}The ring isn't live yet.{% endif %}</p>
+  </div>
+  <div class="ring-fader" aria-hidden="true"></div>
+  <ul class="ring-stops">
+    {% for stop in ringStops %}
+    <li>{% if site.ringUrl %}<a class="key" href="{{ site.ringUrl }}/{{ stop | lower }}">{{ stop }}</a>{% else %}<span class="key">{{ stop }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>

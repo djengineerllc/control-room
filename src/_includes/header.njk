@@ -1,0 +1,17 @@
+<header class="unit masthead">
+  <a class="wordmark" href="/"><span class="wordmark-by">DJ Engineer's</span> <span class="wordmark-name">Control Room</span></a>
+  <p class="slogan">Pirate radio from a server closet</p>
+  <nav class="dial" aria-label="Channels">
+    <ol>
+      {% for channel in channels %}
+      <li>
+        {% if channel.live %}
+        <a href="{{ channel.url }}"{% if channel.url == page.url %} aria-current="page"{% endif %}><span class="ch">Ch {{ loop.index }}</span> <span class="ch-name">{{ channel.name }}</span></a>
+        {% else %}
+        <span class="off"><span class="ch">Ch {{ loop.index }}, soon</span> <span class="ch-name">{{ channel.name }}</span></span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+</header>
