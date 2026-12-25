@@ -4,8 +4,9 @@ import { checkGuestbook, checkRequestLine } from "./lib/checks.js";
 const readData = (name) => JSON.parse(readFileSync(new URL(`./src/_data/${name}.json`, import.meta.url)));
 const byNewest = (a, b) => b.posted.localeCompare(a.posted);
 
-// "https://www.example.com/" and "https://example.com" are the same place
-const sameSite = (link) => link.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, "").toLowerCase();
+// "https://www.Example.com/" and "https://example.com" are the same place, but
+// capitals after the address matter: /DJ and /dj can be two pages
+const sameSite = (link) => new URL(link).href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });

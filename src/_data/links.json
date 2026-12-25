@@ -1,5 +1,11 @@
 [
   {
+    "name": "MixPhoria",
+    "link": "https://mixphoria.ai/",
+    "badge": "btn-mixphoria.gif",
+    "about": "My mix battle site, back on the air. Two mixes go in, and the crowd decides."
+  },
+  {
     "name": "djengr.com",
     "link": "https://www.djengr.com/",
     "badge": "btn-djengr.gif",
