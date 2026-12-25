@@ -1,4 +1,4 @@
-// Both forms work without this file. It only saves people some trouble.
+// The forms work without this file. It only saves people some trouble.
 const ask = document.getElementById("ask");
 const ideas = [...ask.querySelectorAll("[data-idea]")];
 
@@ -10,9 +10,17 @@ function checkIdeas() {
 ask.addEventListener("input", checkIdeas);
 checkIdeas();
 
-// "Make this mix" picks the request in the DJ form on the way there.
-for (const link of document.querySelectorAll("[data-request]")) {
-  link.addEventListener("click", () => {
-    document.getElementById("answer-request").value = link.dataset.request;
-  });
+// Only a dedication needs a name typed in; a request already has one.
+const request = document.getElementById("answer-request");
+if (request) {
+  const box = document.getElementById("answer-for");
+  const name = box.querySelector("input");
+  const showName = () => {
+    const dedication = request.value === "none";
+    box.hidden = !dedication;
+    name.disabled = !dedication;
+    name.required = dedication;
+  };
+  request.addEventListener("change", showName);
+  showName();
 }
