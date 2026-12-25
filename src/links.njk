@@ -1,10 +1,10 @@
 ---
 layout: base.njk
 title: Links
-description: DJ Engineer's other sites, and the DJs and listeners who call in to the station.
+description: DJ Engineer's other sites, and the DJs who mix for the station.
 permalink: /links/
 ---
-{% set callers = requests | callerSites(dedications) %}
+{% set djs = requests | djSites(dedications) %}
 <section class="unit hotline">
   <picture>
     <source data-still srcset="/assets/img/patchbay-still.png" media="(prefers-reduced-motion: reduce)">
@@ -12,10 +12,9 @@ permalink: /links/
   </picture>
   <div class="hotline-pitch">
     <h1>Links</h1>
-    <p>Where else to find me, and the DJs and listeners who call in. Plug in and see where it goes.</p>
+    <p>Where else to find me, and the DJs who mix for the station. If you're a DJ, send in a mix and your site can go up here too.</p>
     <div class="hotline-keys">
-      <a class="key key-red" href="#callers">Who's calling in</a>
-      <a class="key" href="#add">Add your site</a>
+      <a class="key key-red" href="/request-line/#answer">DJs: send in a mix</a>
     </div>
   </div>
 </section>
@@ -33,30 +32,31 @@ permalink: /links/
   </ul>
 </section>
 
-<section class="unit" id="callers">
+<section class="unit" id="djs">
   <h2 class="big">Friends of the station</h2>
-  {% if callers.length %}
-  <p>They sent in a mix or a request, and left their address.</p>
+  {% if djs.length %}
+  <p>These DJs made a mix for somebody on The Request Line.</p>
   <ul class="wall">
-    {% for caller in callers %}
+    {% for dj in djs %}
     <li class="done">
-      <h3><a href="{{ caller.link }}" rel="nofollow ugc"><bdi>{{ caller.name }}</bdi></a></h3>
-      <p class="address">{{ caller.link | shortLink }}</p>
-      {% if caller.mixes.length %}<p>Mixed {{ caller.mixes | join(", ") }}</p>{% endif %}
-      {% if caller.requests.length %}<p>Called in request No. {{ caller.requests | join(", No. ") }}</p>{% endif %}
+      <h3><a href="{{ dj.link }}" rel="nofollow ugc"><bdi>{{ dj.name }}</bdi></a></h3>
+      <p class="address">{{ dj.link | shortLink }}</p>
+      <p>Mixed {{ dj.mixes | join(", ") }}</p>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p>Nobody's plugged in yet. <a href="#add">The first socket is yours.</a></p>
+  <p>No DJs are up here yet. The first one to get a mix approved starts the list.</p>
   {% endif %}
-</section>
 
-<section class="unit" id="add">
-  <h2 class="big">Get your site on here</h2>
-  <p>Send in a mix or ask for one on The Request Line, and put your DJ site or page in the form. The station opens every link before it goes up.</p>
-  <div class="hotline-keys">
-    <a class="key key-red" href="/request-line/#answer">Send in a mix</a>
-    <a class="key" href="/request-line/#request">Request a mix</a>
+  <div class="how">
+    <h3>DJs, here's how to get listed</h3>
+    <ol>
+      <li>{% if (requests | openRequests).length %}Pick up an <a href="/request-line/#open">open request</a> and make the mix, or make one for somebody you know.{% else %}Make a mix for somebody you know. When there are requests waiting on The Request Line, you can pick up one of those instead.{% endif %}</li>
+      <li>Put it on SoundCloud, YouTube or anywhere people can play it.</li>
+      <li>Send the link with the <a href="/request-line/#answer">mix form</a>, and fill in the box called "Your DJ site or page".</li>
+      <li>I listen to the mix and look at your site. If it's all good, your mix goes on the Fulfilled wall and your name and link go up here.</li>
+    </ol>
+    <p>It won't show up right away, because I check each one myself. Only DJs who send in a mix get a link.</p>
   </div>
 </section>

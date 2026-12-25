@@ -6,12 +6,11 @@ permalink: /request-line/
 script: requests.js
 ---
 {% set open = requests | openRequests %}
-{% macro siteField(label) %}<label>{{ label }} <small>Optional. It goes on the Links page, next to your name</small><input type="url" name="site" maxlength="300" pattern="https://.+" title="A link that starts with https://"></label>{% endmacro %}
 {% macro mixFields() %}
       <label>Mix title<input name="title" maxlength="120" required></label>
       <label>Link to the mix<input type="url" name="link" maxlength="300" pattern="https://.+" title="A link that starts with https://" required></label>
       <label>Your DJ name<input name="dj" maxlength="60" required></label>
-      {{ siteField("Your DJ site or page") }}
+      <label>Your DJ site or page <small>Optional. It goes on the Links page once your mix is approved</small><input type="url" name="site" maxlength="300" pattern="https://.+" title="A link that starts with https://"></label>
 {% endmacro %}
 <section class="unit hotline">
   <picture>
@@ -74,7 +73,6 @@ script: requests.js
       <label>A Spotify playlist <small>Paste the link to a public playlist</small><input type="url" name="playlist" maxlength="300" pattern="https://(open\.spotify\.com/.*playlist/.+|spotify\.link/.+)" title="A link that starts with https://open.spotify.com/playlist/" data-idea></label>
       <label>Note to the DJ <small>Optional</small><textarea name="note" rows="2" maxlength="500"></textarea></label>
       <label>Your name or handle<input name="from" maxlength="60" required></label>
-      {{ siteField("Your site or DJ page") }}
       <p class="small-print">What you write here can go on this page, so leave out anything private. The station reads every request first.</p>
       <button class="key key-red" type="submit">Send request</button>
     </form>
