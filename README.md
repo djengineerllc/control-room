@@ -52,4 +52,34 @@ to the Fulfilled wall, and the newest three show on the homepage:
 
 Mixes made for someone without a request go in `dedications.json`.
 
+## The Guestbook
+
+Signatures collect in a third Netlify form, `guestbook`. Netlify checks them
+for spam, and nothing shows on the site until it is added to
+`src/_data/guestbook.json` by hand:
+
+    {
+      "id": 1,
+      "from": "their handle",
+      "place": "",
+      "signal": "loud",
+      "message": "what they wrote",
+      "posted": "2027-01-15"
+    }
+
+`place` and `signal` can be left out. `signal` is one of the keys in
+`src/_data/signals.json`. Entries show as plain text, and the build stops if
+one has a web address, an email address, hidden characters, an unknown field or
+too much text.
+
+Delete submissions from Netlify once they are approved or turned down, so
+visitors' messages aren't kept longer than needed.
+
+## Security headers
+
+`netlify.toml` sends a content security policy with every page. It only allows
+scripts, styles, pictures and sound from this site, so inline scripts and
+styles won't run, and anything loaded from another site has to be added there
+first. Netlify's own toolbar on deploy previews is blocked by it too.
+
 The fonts are Silkscreen and VT323, both under the SIL Open Font License.

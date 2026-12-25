@@ -579,6 +579,71 @@ def save_phone():
                    duration=[110, 110, 110, 110, 500, 500, 500, 500], loop=0)
 
 
+def save_guestbook():
+    """The guestbook on its desk, under a wall of cards from listeners."""
+    frames = []
+    for lit in (True, False):
+        p = Pen(140, 92, NIGHT)
+        for y in range(6, 66, 10):
+            p.box(0, y, 140, 1, DARK)
+        for x in range(9, 140, 14):
+            p.box(x, 0, 1, 66, DARK)
+        p.box(0, 66, 140, 26, BROWN)
+        p.box(0, 66, 140, 2, BROWN_LT)
+        p.box(0, 84, 140, 1, BROWN_DK)
+
+        # Cards pinned to the wall
+        for x, y, c, stripe in ((6, 7, BEIGE_LT, RED), (39, 12, BEIGE, PETROL_HI), (72, 6, BEIGE_LT, AMBER)):
+            p.box(x + 1, y + 1, 28, 19, INK)
+            p.box(x, y, 28, 19, c)
+            p.box(x, y + 13, 28, 3, stripe)
+            for i, w in enumerate((14, 11)):
+                p.box(x + 3, y + 5 + i * 3, w, 1, GREY)
+            p.box(x + 21, y + 4, 4, 5, stripe)
+            p.box(x + 13, y - 1, 3, 3, RED)
+
+        # A little radio, tuned in
+        p.d.line((130, 40, 137, 12), fill=GREY)
+        p.box(136, 10, 3, 3, RED if lit else "#4a1610")
+        p.bevel(105, 40, 30, 27, RED_DK, RED, INK)
+        p.box(108, 43, 24, 7, INK)
+        for x in range(110, 131, 3):
+            p.box(x, 45, 1, 2, AMBER)
+        p.box(120 if lit else 121, 44, 1, 5, RED)
+        for y in range(53, 64, 2):
+            p.box(108, y, 15, 1, INK)
+        p.box(126, 54, 5, 5, BEIGE)
+        p.box(128, 54, 1, 2, INK)
+
+        # The open book
+        p.d.polygon((13, 45, 93, 45, 101, 84, 5, 84), fill=RED_DK, outline=INK)
+        p.d.polygon((17, 43, 52, 46, 52, 82, 9, 80), fill=BEIGE_LT, outline=BEIGE_DK)
+        p.d.polygon((89, 43, 54, 46, 54, 82, 97, 80), fill=BEIGE_LT, outline=BEIGE_DK)
+        p.box(52, 45, 3, 39, BEIGE_DK)
+        p.d.polygon((56, 82, 62, 82, 62, 90, 59, 87, 56, 90), fill=RED)
+        rng = random.Random(1997)
+        for i in range(5):
+            y = 51 + i * 6
+            inset = 18 - i
+            x = inset
+            while x < 46:
+                w = rng.randint(2, 7)
+                p.box(x, y + rng.randint(0, 1), min(w, 48 - x), 1, PETROL)
+                x += w + 2
+            if i < 2:
+                p.box(59, y, 21 - i * 6, 1, PETROL)
+            p.box(58, y + 3, 32 + i, 1, BEIGE)
+        # The pen, resting where the next name goes
+        p.d.line((76, 65, 96, 50), fill=INK, width=4)
+        p.d.line((77, 64, 95, 51), fill=AMBER, width=2)
+        p.box(74, 65, 3, 2, INK)
+        frames.append(p.im)
+    pal = frames[0].quantize(32)
+    frames = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
+    frames[0].save(OUT / "guestbook-still.png")
+    frames[0].save(OUT / "guestbook.gif", save_all=True, append_images=frames[1:], duration=900, loop=0)
+
+
 def sleeve_1762():
     """Sleeve for Server 1762 (Throne Mix): a throne built from servers."""
     p = Pen(100, 100, RED_DK)
@@ -622,4 +687,5 @@ if __name__ == "__main__":
     save_signs()
     save_award()
     save_phone()
+    save_guestbook()
     sleeve_1762()

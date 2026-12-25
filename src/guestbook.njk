@@ -1,0 +1,60 @@
+---
+layout: base.njk
+title: Guestbook
+description: Sign the guestbook and say where you're listening from.
+permalink: /guestbook/
+---
+{% set entries = guestbook | guestbookEntries(signals) %}
+<section class="unit hotline">
+  <picture>
+    <source data-still srcset="/assets/img/guestbook-still.png" media="(prefers-reduced-motion: reduce)">
+    <img src="/assets/img/guestbook.gif" width="280" height="184" alt="Pixel art of an open guestbook with a pen on it, next to a small red radio. Cards from listeners are pinned to the wall.">
+  </picture>
+  <div class="hotline-pitch">
+    <h1>Guestbook</h1>
+    <p>Pirate stations never know who's out there until somebody writes in. Say hello, and say how far the signal got.</p>
+    <p class="led hotline-count">{% if entries.length %}{{ entries.length }} listener{% if entries.length > 1 %}s{% endif %} signed{% else %}The book is open{% endif %}</p>
+    <div class="hotline-keys">
+      <a class="key key-red" href="#sign">Sign the book</a>
+    </div>
+  </div>
+</section>
+
+<section class="unit" id="signed">
+  <h2 class="big">Who's listening</h2>
+  {% if entries.length %}
+  <ol class="cards">
+    {% for entry in entries %}
+    <li class="card">
+      <h3><bdi>{{ entry.from }}</bdi></h3>
+      {% if entry.place %}<p class="card-place">Listening from <bdi>{{ entry.place }}</bdi></p>{% endif %}
+      <p class="card-message" dir="auto">{{ entry.message }}</p>
+      <p class="card-foot">
+        {% if entry.signal %}<span class="bars" data-bars="{{ entry.signal }}" aria-hidden="true"><i></i><i></i><i></i></span> <span>{{ signals[entry.signal] }}</span>{% endif %}
+        <time datetime="{{ entry.posted }}">{{ entry.posted | longDate }}</time>
+      </p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p>The first page is still blank. <a href="#sign">Be the first to sign.</a></p>
+  {% endif %}
+</section>
+
+<section class="unit" id="sign">
+  <h2 class="big">Sign the book</h2>
+  <form class="paper sign" name="guestbook" method="POST" action="/guestbook/thanks/" data-netlify="true" netlify-honeypot="station-id">
+    <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
+    <label>Your name or handle<input name="from" maxlength="60" autocomplete="nickname" required></label>
+    <label>Listening from <small>Optional. A city or country is plenty</small><input name="place" maxlength="80" autocomplete="off"></label>
+    <fieldset>
+      <legend>How's the signal? <small>Optional</small></legend>
+      {% for key, label in signals %}
+      <label><input type="radio" name="signal" value="{{ key }}"> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <label>Message<textarea name="message" rows="4" maxlength="500" required></textarea></label>
+    <p class="small-print">The station reads every message before it goes in the book. Links and email addresses are left out, and so is anything private.</p>
+    <button class="key key-red" type="submit">Sign the book</button>
+  </form>
+</section>
