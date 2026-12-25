@@ -14,7 +14,9 @@ function checkGuestbookEntry(entry, signals) {
     if (!guestbookKeys.includes(key)) throw problem(`"${key}" doesn't belong here, take it out`);
   }
   if (!entry.from || !entry.message) throw problem("from and message are both needed");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.posted) || Number.isNaN(Date.parse(entry.posted))) {
+  // February 31 parses as March 3, so check that the date comes back unchanged
+  const date = new Date(`${entry.posted}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== entry.posted) {
     throw problem("posted must be a date like 2027-01-15");
   }
   if (entry.signal && !Object.hasOwn(signals, entry.signal)) throw problem(`unknown signal "${entry.signal}"`);
