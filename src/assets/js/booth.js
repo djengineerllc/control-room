@@ -251,7 +251,8 @@ audio.addEventListener("pause", () => {
 });
 audio.addEventListener("timeupdate", showTime);
 audio.addEventListener("seeked", showTime);
-audio.addEventListener("error", () => { if (state === "loading" || state === "playing") setState("failed"); });
+// A failure can pause the mix first, so "paused" counts here too
+audio.addEventListener("error", () => { if (state !== "idle") setState("failed"); });
 // Put the next record on, but let the visitor start it.
 audio.addEventListener("ended", () => {
   cue(current + 1);
