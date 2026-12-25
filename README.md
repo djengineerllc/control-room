@@ -13,7 +13,9 @@ station run from a server closet. Built with Eleventy for Netlify.
 - `src/_data/channels.json`: the pages in the tuning dial. Set `live` to
   `true` once a page exists; until then it shows as "soon" and is not a link.
 - `src/_data/site.json`: site details. `ringUrl` is the Crossfade Ring
-  address. While it is empty, the ring buttons are shown but not linked.
+  address, with no slash at the end. If it is empty, the ring buttons are shown
+  but not linked. `url` is this site's own address. The ring uses it to work out
+  who is next, so it has to match the one the ring lists.
 - `src/_data/mixes.json`: the mixes in The Booth. To add one, put
   `<slug>.mp3` in `src/assets/audio` and its sleeve in `src/assets/img`, add an
   entry, then run `art/waveforms.py` (needs Python and ffmpeg). `record` is the

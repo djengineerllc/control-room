@@ -2,5 +2,6 @@
   "title": "DJ Engineer's Control Room",
   "description": "Mixes, mashups and AI projects, broadcast from a server closet.",
   "lang": "en",
-  "ringUrl": ""
+  "url": "https://djengineer-control-room.netlify.app/",
+  "ringUrl": "https://crossfade-ring.netlify.app"
 }

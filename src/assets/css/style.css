@@ -203,6 +203,7 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
   border-color: var(--red) #46100a #46100a var(--red);
 }
 .ring h2 { font: 700 1.25rem/1.2 var(--pixel); }
+.ring h2 a { color: inherit; }
 .ring-title p { font-size: .875rem; }
 .ring-fader {
   height: 28px;
