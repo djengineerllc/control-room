@@ -22,5 +22,7 @@ if (request) {
     name.required = dedication;
   };
   request.addEventListener("change", showName);
+  // Going back or reloading can restore the choice without a change event
+  window.addEventListener("pageshow", showName);
   showName();
 }
