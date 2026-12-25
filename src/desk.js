@@ -51,12 +51,71 @@ function button(words, name, red) {
   return key;
 }
 
+// Rejecting deletes, so it takes two presses. Moving off the button resets it.
+function pressTwice(key, act) {
+  const words = key.textContent;
+  const label = key.getAttribute("aria-label");
+  let sure = false;
+  key.addEventListener("click", () => {
+    if (sure) return act();
+    sure = true;
+    key.textContent = "Press again to delete";
+    if (label) key.setAttribute("aria-label", label.replace(words, key.textContent));
+  });
+  key.addEventListener("blur", () => {
+    sure = false;
+    if (key.id) return showPicked(); // its words depend on what's ticked
+    key.textContent = words;
+    key.setAttribute("aria-label", label);
+  });
+}
+
+const DONE = { approve: "approved", reject: "rejected and deleted", "take-down": "taken down and back under Waiting" };
+
+// Does one thing to a list of entries, then shows the desk as it is now
+async function act(action, keys) {
+  if (!keys.length) return;
+  const lists = [$("waiting"), $("up")];
+  for (const list of lists) list.inert = true;
+  say("Working on it...");
+  try {
+    const { done, problems = {}, refreshed } = await call({
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, keys }),
+    });
+    await show();
+    const stuck = Object.entries(problems);
+    for (const [key, words] of stuck) {
+      const problem = document.querySelector(`[data-key="${key}"] .problem`);
+      if (!problem) continue;
+      problem.textContent = words;
+      problem.hidden = false;
+    }
+    say([
+      done > 0 && `${done} ${DONE[action]}.`,
+      stuck.length > 0 && `${stuck.length} couldn't go up. The reason is on each one.`,
+      done === 0 && !stuck.length && "Those were already dealt with.",
+      refreshed === false && "The site can take up to an hour to catch up.",
+    ].filter(Boolean).join(" "));
+    for (const list of lists) list.inert = false; // or it can't take the focus
+    $(action === "take-down" ? "up" : "waiting").querySelector("h2").focus();
+  } catch (error) {
+    if (error.status === 401) signedOut("You've been signed out. Sign in again to carry on.");
+    else say(error.message);
+  } finally {
+    for (const list of lists) list.inert = false;
+  }
+}
+
 function card(item, isUp) {
   const slip = $("item").content.cloneNode(true).firstElementChild;
-  const { kind, id, received, entry } = item;
-  const name = `${KINDS[kind]}${id ? ` No. ${id}` : ""}, ${entry.dj ?? entry.from}`;
+  const { key, kind, id, received, entry } = item;
+  const title = `${KINDS[kind]}${id ? ` No. ${id}` : ""}`;
+  const name = `${title}, ${entry.dj ?? entry.from}`;
   slip.dataset.kind = kind;
-  slip.querySelector("h3").textContent = `${KINDS[kind]}${id ? ` No. ${id}` : ""}`;
+  slip.dataset.key = key;
+  slip.querySelector("h3").textContent = title;
   const facts = slip.querySelector("dl");
   for (const [field, value] of Object.entries(entry)) {
     if (field !== "request" || value !== "none") facts.append(...fact(field, value));
@@ -64,56 +123,49 @@ function card(item, isUp) {
   facts.append(...fact("Sent", new Date(received).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })));
 
   const keys = slip.querySelector(".tray-keys");
-  const act = async (action, done) => {
-    const problem = slip.querySelector(".problem");
-    problem.hidden = true;
-    slip.inert = true;
-    say("Working on it...");
-    try {
-      const { refreshed } = await call({
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, key: item.key }),
-      });
-      await show();
-      say(refreshed === false ? `${done} The site can take up to an hour to catch up.` : done);
-      $(isUp ? "up" : "waiting").querySelector("h2").focus();
-    } catch (error) {
-      slip.inert = false;
-      if (error.status === 401) return signedOut("You've been signed out. Sign in again to carry on.");
-      say("");
-      problem.textContent = error.message;
-      problem.hidden = false;
-    }
-  };
-
   if (isUp) {
     const down = button("Take down", name);
-    down.addEventListener("click", () => act("take-down", "Taken down. It's back under Waiting."));
+    down.addEventListener("click", () => act("take-down", [key]));
     keys.append(down);
-  } else {
-    const yes = button("Approve", name, true);
-    yes.addEventListener("click", () => act("approve", "Approved. It's on the site."));
-    // Rejecting deletes it, so it takes two presses
-    const no = button("Reject", name);
-    let sure = false;
-    const relabel = (words) => {
-      no.textContent = words;
-      no.setAttribute("aria-label", `${words}: ${name}`);
-    };
-    no.addEventListener("click", () => {
-      if (sure) return act("reject", "Rejected and deleted.");
-      sure = true;
-      relabel("Press again to delete");
-    });
-    no.addEventListener("blur", () => {
-      sure = false;
-      relabel("Reject");
-    });
-    keys.append(yes, no);
+    return slip;
   }
+  const yes = button("Approve", name, true);
+  yes.addEventListener("click", () => act("approve", [key]));
+  const no = button("Reject", name);
+  pressTwice(no, () => act("reject", [key]));
+  keys.append(yes, no);
+
+  const tick = document.createElement("label");
+  tick.className = "tick";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.setAttribute("aria-label", `Select ${name}`);
+  tick.append(box, " Select");
+  slip.prepend(tick);
   return slip;
 }
+
+const boxes = () => [...$("waiting-list").querySelectorAll("input")];
+const picked = () => boxes().filter((box) => box.checked).map((box) => box.closest("li").dataset.key);
+
+function showPicked() {
+  const count = picked().length;
+  const all = boxes().length;
+  $("pick-all").checked = count > 0 && count === all;
+  $("pick-all").indeterminate = count > 0 && count < all;
+  for (const [id, words] of [["approve-picked", "Approve"], ["reject-picked", "Reject"]]) {
+    $(id).textContent = count ? `${words} ${count} selected` : `${words} selected`;
+    $(id).disabled = count === 0;
+  }
+}
+
+$("waiting-list").addEventListener("change", showPicked);
+$("pick-all").addEventListener("change", () => {
+  for (const box of boxes()) box.checked = $("pick-all").checked;
+  showPicked();
+});
+$("approve-picked").addEventListener("click", () => act("approve", picked()));
+pressTwice($("reject-picked"), () => act("reject", picked()));
 
 function fill(name, items, isUp, count = items.length) {
   $(name).hidden = false;
@@ -127,6 +179,8 @@ async function show() {
   signals = desk.signals;
   fill("waiting", desk.waiting, false, desk.waiting.length + desk.more);
   fill("up", desk.up, true);
+  $("batch").hidden = desk.waiting.length < 2;
+  showPicked();
   $("up-note").hidden = desk.up.length === 0;
   $("sign-in").hidden = true;
   $("sign-out").hidden = false;

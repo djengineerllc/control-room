@@ -7,6 +7,7 @@ import { deleteWaiting, listWaiting, readWaiting, readWall, saveWaiting, saveWal
 import { approve, takeDown } from "../../lib/wall.js";
 
 const answer = (status, body) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const busy = () => answer(409, { error: "The desk changed in another window. Reload the page and try again." });
 const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 // Says why this visitor can't use the desk, or nothing if they can
@@ -42,34 +43,48 @@ async function refreshPages() {
   }
 }
 
+// Each action takes a list of entries and answers with how many it handled, and
+// what was wrong with any it couldn't. The wall is saved once for all of them.
 const actions = {
-  async approve(key, files) {
+  async approve(keys, files) {
     const { wall, etag } = await readWall();
-    const item = await readWaiting(key);
-    if (!item) return answer(409, { error: "That entry isn't waiting any more." });
-    let next;
-    try {
-      next = approve(wall, files, item);
-    } catch (error) {
-      return answer(422, { error: error.message });
+    const items = (await Promise.all(keys.map(readWaiting))).filter(Boolean);
+    // Requests first, so a mix can go up together with the request it answers
+    items.sort((a, b) => (a.kind === "mix-answer") - (b.kind === "mix-answer"));
+    let next = wall;
+    const done = [];
+    const problems = {};
+    for (const item of items) {
+      try {
+        next = approve(next, files, item);
+        done.push(item.key);
+      } catch (error) {
+        problems[item.key] = error.message;
+      }
     }
-    if (next !== wall && !await saveWall(next, etag)) return answer(409, { error: "The desk changed in another window. Try again." });
-    await deleteWaiting(key);
-    return answer(200, { refreshed: await refreshPages() });
+    if (next !== wall && !await saveWall(next, etag)) return busy();
+    await Promise.all(done.map(deleteWaiting));
+    return answer(200, { done: done.length, problems, refreshed: next === wall || await refreshPages() });
   },
-  async reject(key) {
-    await deleteWaiting(key);
-    return answer(200, {});
+  async reject(keys) {
+    await Promise.all(keys.map(deleteWaiting));
+    return answer(200, { done: keys.length });
   },
-  async "take-down"(key) {
+  async "take-down"(keys) {
     const { wall, etag } = await readWall();
-    const { wall: next, removed } = takeDown(wall, key);
-    if (!removed.length) return answer(409, { error: "That entry isn't on the site any more." });
+    let next = wall;
+    const off = [];
+    for (const key of keys) {
+      const { wall: rest, removed } = takeDown(next, key);
+      next = rest;
+      off.push(...removed);
+    }
+    if (!off.length) return answer(200, { done: 0 });
     // Save them first, so a failure can't lose one. Until the wall is saved,
     // the desk doesn't list them as waiting.
-    await Promise.all(removed.map(saveWaiting));
-    if (!await saveWall(next, etag)) return answer(409, { error: "The desk changed in another window. Try again." });
-    return answer(200, { refreshed: await refreshPages() });
+    await Promise.all(off.map(saveWaiting));
+    if (!await saveWall(next, etag)) return busy();
+    return answer(200, { done: off.length, refreshed: await refreshPages() });
   },
 };
 
@@ -88,9 +103,11 @@ export default async function desk(request) {
     const refusal = await turnAway();
     if (refusal) return refusal;
     if (request.method === "GET") return await openDesk();
-    const { action, key } = await request.json().catch(() => ({}));
-    if (!Object.hasOwn(actions, action) || !/^\d+-[\da-f-]{36}$/.test(key)) return answer(400, { error: "The desk didn't understand that." });
-    return await actions[action](key, readFiles());
+    const { action, keys } = await request.json().catch(() => ({}));
+    const understood = Object.hasOwn(actions, action) && Array.isArray(keys) && keys.length <= 100
+      && keys.every((key) => /^\d+-[\da-f-]{36}$/.test(key));
+    if (!understood) return answer(400, { error: "The desk didn't understand that." });
+    return await actions[action]([...new Set(keys)], readFiles());
   } catch (error) {
     console.error(error);
     return answer(500, { error: "Something broke at the station. Try again in a minute." });

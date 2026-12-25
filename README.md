@@ -44,8 +44,8 @@ new publish.
    each page until the desk changes something, or for an hour.
 
 Entries are kept in Netlify Blobs, in two stores called `waiting` and `wall`.
-Deploy previews use their own copies. Rejecting an entry deletes it from the
-desk, and taking one down moves it back to waiting. Netlify keeps its own copy
+Deploy previews use their own copies. Several can be
+approved or rejected at once. Rejecting an entry deletes it from the desk, and taking one down moves it back to waiting. Netlify keeps its own copy
 of every entry under Forms, so delete those there now and then. An entry that
 Netlify marked as spam only shows up there.
 

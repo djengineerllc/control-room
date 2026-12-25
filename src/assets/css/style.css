@@ -460,6 +460,12 @@ a.key-red:hover, button.key-red:hover { background: #942015; }
 .tray [data-kind="mix-answer"] { border-color: var(--amber); }
 .tray [data-kind="guestbook"] { border-color: var(--petrol-hi); }
 .tray-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.batch { align-items: center; margin-top: 14px; }
+.tick { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.tick input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--red-dk); }
+.batch .tick { margin-right: 8px; }
+.slip:has(.tick :checked) { outline: 4px solid var(--red-dk); }
+button.key:disabled { background: var(--beige-dk); color: var(--ink); border-color: #6f6850; border-style: dashed; cursor: default; }
 .problem { padding: 8px 12px; background: var(--amber); }
 [inert] { opacity: .6; }
 

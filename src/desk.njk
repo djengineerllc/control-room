@@ -19,6 +19,11 @@ private: true
 <section class="unit" id="waiting" hidden>
   <h2 class="big" tabindex="-1">Waiting <span class="led" id="waiting-count"></span></h2>
   <p id="waiting-empty">Nothing's waiting. New entries show up here by themselves.</p>
+  <div class="tray-keys batch" id="batch" role="group" aria-label="Several at once">
+    <label class="tick"><input type="checkbox" id="pick-all"> Select all</label>
+    <button class="key key-red" type="button" id="approve-picked">Approve selected</button>
+    <button class="key" type="button" id="reject-picked">Reject selected</button>
+  </div>
   <ul class="tray" id="waiting-list"></ul>
 </section>
 
