@@ -1,0 +1,80 @@
+---
+layout: base.njk
+title: The Booth
+description: Mixes by DJ Engineer. Pick a record and press play.
+permalink: /booth/
+script: booth.js
+---
+{% set first = mixes[0] %}
+<noscript><style>.deck { display: none; }</style></noscript>
+
+<section class="unit deck" id="deck" aria-label="Mix player">
+  <div class="turntable" aria-hidden="true">
+    <div class="record" id="record" data-record="{{ first.record }}"></div>
+    <div class="tonearm" id="tonearm"></div>
+  </div>
+
+  <div class="readout">
+    <p class="readout-state"><span class="lamp" id="lamp"></span><span id="state">Standing by</span></p>
+    <p class="readout-title" id="title"><span>{{ first.title }}</span></p>
+    <p class="readout-time"><span id="elapsed">0:00</span> / <span id="total">{{ waveforms[first.slug].seconds | clock }}</span></p>
+  </div>
+
+  <div class="groove" id="groove">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <input type="range" id="seek" min="0" max="{{ waveforms[first.slug].seconds }}" value="0" step="1" autocomplete="off" aria-label="Position in the mix">
+  </div>
+
+  <div class="transport">
+    <button class="key" type="button" id="prev">Prev</button>
+    <button class="key key-play" type="button" id="play">Play</button>
+    <button class="key" type="button" id="next">Next</button>
+    <label class="volume" id="volume-box">Volume <input type="range" id="volume" min="0" max="100" value="80" autocomplete="off"></label>
+  </div>
+  <p class="visually-hidden" role="status" id="announce"></p>
+  <audio id="audio" preload="none"></audio>
+</section>
+
+<section class="unit crate">
+  <div class="crate-top">
+    <div>
+      <h1>The Booth</h1>
+      <p>Mixes by me, straight out of the crate. Pick a record and press play. Nothing starts by itself.</p>
+    </div>
+    <figure class="award">
+      <img src="/assets/img/award.png" width="240" height="180" alt="Gold plaque: #1 Booth Site, Closet Web Awards.">
+      <figcaption>Awarded by this server closet, to this server closet.</figcaption>
+    </figure>
+  </div>
+
+  <ol class="records">
+    {% for mix in mixes %}
+    {% set wave = waveforms[mix.slug] %}
+    <li id="{{ mix.slug }}" data-src="/assets/audio/{{ mix.slug }}.mp3" data-title="{{ mix.title }}" data-record="{{ mix.record }}" data-sleeve="/assets/img/{{ mix.sleeve }}" data-seconds="{{ wave.seconds }}" data-levels="{{ wave.levels | join(' ') }}">
+      <img class="sleeve{% if mix.sleeve.endsWith('.png') %} sleeve-pixel{% endif %}" src="/assets/img/{{ mix.sleeve }}" width="200" height="200" alt="{{ mix.sleeveAlt }}">
+      <div class="notes">
+        <h2>{{ mix.title }}{% if mix.new %}
+          <picture>
+            <source data-still srcset="/assets/img/new-still.png" media="(prefers-reduced-motion: reduce)">
+            <img src="/assets/img/new.gif" width="96" height="48" alt="New!">
+          </picture>{% endif %}</h2>
+        <p class="facts">{{ wave.seconds | clock }} long, posted <time datetime="{{ mix.posted }}">{{ mix.posted | longDate }}</time></p>
+        {% if mix.note %}<p>{{ mix.note }}</p>{% endif %}
+        <button class="key" type="button" data-play aria-label="Play {{ mix.title }}" hidden>Play</button>
+        <noscript><audio controls preload="none" src="/assets/audio/{{ mix.slug }}.mp3"></audio> <a href="/assets/audio/{{ mix.slug }}.mp3">Open the MP3</a></noscript>
+        {% if mix.tracks.length %}
+        <h3>Track list</h3>
+        <ol class="tracks">
+          {% for track in mix.tracks %}<li>{{ track }}</li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="construction"><span>TODO: track list under construction</span></p>
+        {% endif %}
+        {% if mix.soundcloud %}<p><a href="{{ mix.soundcloud }}">{{ mix.title }} on SoundCloud</a></p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="more">There's more in the pile: <a href="https://soundcloud.com/djengineer2021">all my uploads on SoundCloud</a>.</p>
+</section>

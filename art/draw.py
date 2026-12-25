@@ -6,6 +6,7 @@ Writes into src/assets/img. The output is committed, so the site build
 does not need Python.
 """
 import io
+import math
 import random
 from pathlib import Path
 
@@ -302,14 +303,14 @@ def save_icon():
     im.resize((64, 64), Image.NEAREST).save(OUT / "icon.png")
 
 
-def button(name, bg, hi, lo, top, bottom, fg, fg2, art=None):
+def button(name, bg, hi, lo, top, bottom, fg, fg2, art=None, fonts=(BOLD, FONT)):
     p = Pen(88, 31, INK)
     p.bevel(1, 1, 86, 29, bg, hi, lo)
     left = 26 if art else 2
     if art:
         art(p)
-    p.centred(left, 86 - left, 4, top, fg, BOLD)
-    p.centred(left, 86 - left, 14, bottom, fg2)
+    p.centred(left, 86 - left, 4, top, fg, fonts[0])
+    p.centred(left, 86 - left, 14, bottom, fg2, fonts[1])
     p.im.quantize(32).save(OUT / f"btn-{name}.gif")
 
 
@@ -337,10 +338,214 @@ def save_buttons():
         p.d.line((20, 12, 25, 19), fill=AMBER)
         p.d.line((25, 12, 20, 19), fill=AMBER)
 
+    # Browser badges. The pictures are puns on the names, not the real logos.
+    def bumper(p):
+        p.box(4, 4, 23, 23, NIGHT)
+        p.box(5, 11, 21, 2, BEIGE_LT)
+        p.box(4, 13, 23, 3, "#c9d3d6")
+        p.box(4, 16, 23, 2, GREY)
+        p.box(5, 18, 21, 1, BEIGE_LT)
+        for x in (8, 20):
+            p.box(x, 9, 3, 12, "#c9d3d6")
+            p.box(x, 9, 1, 12, "#ffffff")
+        for x, y in ((14, 7), (23, 6)):
+            p.box(x - 2, y, 5, 1, "#ffffff")
+            p.box(x, y - 2, 1, 5, "#ffffff")
+
+    def campfire(p):
+        p.box(4, 4, 23, 23, INK)
+        p.d.polygon((8, 22, 8, 15, 11, 17, 12, 10, 15, 13, 16, 5, 20, 12, 21, 10, 23, 16, 22, 22), fill=RED)
+        p.d.polygon((11, 22, 11, 18, 14, 19, 16, 11, 19, 18, 20, 22), fill=AMBER)
+        p.box(14, 19, 3, 4, BEIGE_LT)
+        p.d.line((7, 25, 23, 22), fill=BROWN_LT, width=2)
+        p.d.line((7, 22, 23, 25), fill=BROWN, width=2)
+
+    def cliff(p):
+        p.box(4, 4, 23, 23, PETROL_HI)
+        p.box(4, 22, 23, 5, NIGHT)
+        for x in range(5, 27, 4):
+            p.box(x, 23, 2, 1, BEIGE_LT)
+        p.d.polygon((4, 14, 17, 14, 14, 18, 15, 22, 12, 26, 4, 26), fill=BROWN)
+        p.box(4, 13, 14, 2, GREEN)
+        # A visitor in headphones, right at the edge
+        p.box(14, 5, 3, 3, BEIGE_LT)
+        p.box(13, 5, 1, 3, RED)
+        p.box(14, 8, 3, 3, RED_DK)
+        p.box(14, 11, 1, 2, INK)
+        p.box(16, 11, 1, 2, INK)
+
+    button("chrome", BEIGE_DK, BEIGE_LT, GREY, "Best in", "Chrome", INK, INK, bumper, (FONT, BOLD))
+    button("firefox", RED_DK, RED, "#46100a", "Best in", "Firefox", BEIGE_LT, AMBER, campfire, (FONT, BOLD))
+    button("edge", PETROL, PETROL_HI, NIGHT, "Best in", "Edge", AMBER, BEIGE_LT, cliff, (FONT, BOLD))
     button("control-room", RED, "#f2705a", RED_DK, "Control", "Room", BEIGE_LT, BEIGE_LT, skull)
     button("headphones", AMBER, "#ffdc94", "#b0741a", "Use your", "headphones", INK, INK, phones)
     button("keyboard", BEIGE, BEIGE_LT, BEIGE_DK, "Keyboard", "friendly", INK, RED_DK, keycap)
     button("no-autoplay", PETROL, PETROL_HI, NIGHT, "Never", "autoplays", BEIGE_LT, AMBER, mute)
+
+
+def turntable():
+    """The deck seen from above. Record and arm are separate, so they can move."""
+    p = Pen(140, 116, GREY_DK)
+    p.bevel(0, 0, 140, 116, GREY_DK, GREY, INK)
+    # Arm base, start button, pitch fader
+    p.d.ellipse((110, 10, 130, 30), fill=INK)
+    p.d.ellipse((112, 12, 128, 28), fill=GREY)
+    p.bevel(110, 98, 14, 11, BEIGE, BEIGE_LT, BEIGE_DK)
+    p.box(115, 102, 4, 3, RED)
+    p.box(130, 66, 2, 40, INK)
+    for y in range(66, 107, 8):
+        p.box(134, y, 2, 1, BEIGE_DK)
+    p.bevel(126, 84, 10, 5, BEIGE, BEIGE_LT, BEIGE_DK)
+    p.im.quantize(16).save(OUT / "turntable.png")
+
+
+RECORD_FRAMES = 8
+
+
+def record(name, colour, light):
+    """A strip of one full turn. Only the label and the platter's dots move."""
+    strip = Image.new("RGB", (100 * RECORD_FRAMES, 100))
+    for f in range(RECORD_FRAMES):
+        p = Pen(100, 100, GREY_DK)
+        p.d.ellipse((0, 0, 99, 99), fill=GREY)
+        turn = f * math.tau / RECORD_FRAMES
+        for i in range(36):
+            # A nudge of 1/8 of the dot spacing per frame keeps the loop seamless
+            a = (i + f / RECORD_FRAMES) * math.tau / 36
+            p.box(round(49 + 47.5 * math.cos(a)), round(49 + 47.5 * math.sin(a)), 2, 2, BEIGE_LT)
+        p.d.ellipse((5, 5, 94, 94), fill=INK)
+        for r in (41, 36, 31, 26, 21):
+            p.d.ellipse((50 - r, 50 - r, 49 + r, 49 + r), outline=GREY_DK)
+        # Shine stays put while the record turns under it
+        for start in (205, 25):
+            for r in range(20, 44, 2):
+                p.d.arc((50 - r, 50 - r, 49 + r, 49 + r), start, start + 16, fill=GREY)
+        p.d.ellipse((33, 33, 66, 66), fill=colour)
+        for k in range(2):
+            a = turn + k * math.pi
+            p.d.line((49.5 + 5 * math.cos(a), 49.5 + 5 * math.sin(a), 49.5 + 14 * math.cos(a), 49.5 + 14 * math.sin(a)),
+                     fill=light if k else INK, width=3)
+        p.d.ellipse((46, 46, 53, 53), fill=BEIGE_LT)
+        p.box(49, 49, 2, 2, INK)
+        strip.paste(p.im, (100 * f, 0))
+    strip.quantize(16).save(OUT / f"record-{name}.png")
+
+
+ARM_STEPS = 16
+
+
+def tonearm():
+    """Frame 0 is the arm at rest; the others go from the outer groove inwards."""
+    px, py, cx, cy, length = 120, 20, 56, 58, 74
+    reach = math.hypot(px - cx, py - cy)
+    to_centre = math.atan2(cy - py, cx - px)
+    angles = [math.radians(93)]
+    for i in range(ARM_STEPS):
+        d = 43 - (43 - 19) * i / (ARM_STEPS - 1)
+        angles.append(to_centre - math.acos((reach ** 2 + length ** 2 - d ** 2) / (2 * reach * length)))
+    strip = Image.new("RGBA", (140 * len(angles), 116))
+    for i, a in enumerate(angles):
+        im = Image.new("RGBA", (140, 116))
+        d = ImageDraw.Draw(im)
+
+        def at(n):
+            return px + n * math.cos(a), py + n * math.sin(a)
+
+        d.line((*at(-13), *at(-4)), fill=INK, width=9)
+        d.line((*at(-12), *at(-6)), fill=BEIGE_DK, width=6)
+        d.line((*at(0), *at(length - 6)), fill=INK, width=4)
+        d.line((*at(0), *at(length - 6)), fill=BEIGE_LT, width=2)
+        d.line((*at(length - 9), *at(length + 2)), fill=INK, width=8)
+        d.line((*at(length - 8), *at(length + 1)), fill=RED, width=5)
+        d.ellipse((px - 4, py - 4, px + 3, py + 3), fill=BEIGE, outline=INK)
+        strip.paste(im, (140 * i, 0))
+    strip.save(OUT / "tonearm.png", optimize=True)
+
+
+def save_signs():
+    # Flashing "New!" burst
+    frames = []
+    for bg, fg in ((AMBER, RED_DK), (RED, BEIGE_LT)):
+        p = Pen(48, 24, BEIGE)
+        pts = []
+        for i in range(32):
+            r = 1 if i % 2 else .74
+            a = i * math.tau / 32
+            pts.append((round(23.5 + 23 * r * math.cos(a)), round(11.5 + 11 * r * math.sin(a))))
+        p.d.polygon(pts, fill=bg)
+        p.centred(1, 47, 6, "New!", fg, BOLD)
+        frames.append(p.im)
+    both = Image.new("RGB", (48, 48))
+    both.paste(frames[0], (0, 0))
+    both.paste(frames[1], (0, 24))
+    pal = both.quantize(8)
+    frames = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    frames[0].save(OUT / "new-still.png")
+    frames[0].save(OUT / "new.gif", save_all=True, append_images=frames[1:], duration=700, loop=0)
+
+    # Hazard tape for unfinished parts
+    p = Pen(16, 8, AMBER)
+    for y in range(8):
+        for x in range(16):
+            if (x + y) % 16 < 8:
+                p.box(x, y, 1, 1, INK)
+    p.im.quantize(4).save(OUT / "tape.png")
+
+
+def save_award():
+    # A web award the station gave itself
+    gold, gold_hi, gold_lo = "#e0a526", "#ffe08a", "#8a5a12"
+    p = Pen(120, 90, INK)
+    p.bevel(1, 1, 118, 88, gold, gold_hi, gold_lo)
+    p.bevel(5, 5, 110, 80, INK, gold_lo, gold_hi)
+    # Laurels either side of a gold record
+    for side in (-1, 1):
+        for i in range(7):
+            a = math.radians(65 - i * 21)
+            x, y = 60 + side * 34 * math.cos(a), 33 + 25 * math.sin(a)
+            p.d.ellipse((x - 3, y - 2, x + 3, y + 2), fill=gold if i % 2 else gold_hi)
+    p.d.ellipse((38, 11, 82, 55), fill=gold)
+    for r in (19, 16):
+        p.d.ellipse((60 - r, 33 - r, 60 + r, 33 + r), outline=gold_lo)
+    p.d.ellipse((47, 20, 73, 46), fill=RED)
+    one = Image.new("1", (14, 9))
+    d = ImageDraw.Draw(one)
+    d.fontmode = "1"
+    d.text((0, -1), "#1", fill=1, font=BOLD)
+    one = one.crop(one.getbbox())
+    p.im.paste(BEIGE_LT, (61 - one.width // 2, 33 - one.height // 2), one)
+    p.centred(5, 110, 57, "#1 Booth Site", gold_hi, BOLD)
+    p.centred(5, 110, 69, "Closet Web Awards", BEIGE)
+    p.im.quantize(32).save(OUT / "award.png")
+
+
+def sleeve_1762():
+    """Sleeve for Server 1762 (Throne Mix): a throne built from servers."""
+    p = Pen(100, 100, RED_DK)
+    for i in range(0, 360, 20):
+        p.d.pieslice((-60, -70, 160, 150), i, i + 10, fill="#8f2215")
+    # Back of the throne, with a crown on top
+    p.bevel(32, 26, 36, 42, GREY_DK, GREY, INK)
+    p.d.polygon((36, 24, 36, 12, 43, 18, 50, 9, 57, 18, 64, 12, 64, 24), fill=AMBER)
+    for x in (36, 50, 64):
+        p.box(x - 1, 21, 3, 2, RED)
+    for y in range(29, 62, 8):
+        p.bevel(35, y, 30, 7, INK, GREY, INK)
+        for i, c in enumerate((GREEN, GREEN, AMBER)):
+            p.box(53 + i * 4, y + 3, 2, 2, c)
+        p.box(38, y + 3, 9, 1, PETROL_HI)
+    # Arms and seat
+    for x in (22, 66):
+        p.bevel(x, 50, 12, 26, BEIGE, BEIGE_LT, BEIGE_DK)
+        for y in range(56, 74, 4):
+            p.box(x + 3, y, 6, 1, GREY)
+    p.bevel(32, 62, 36, 8, RED, "#f2705a", INK)
+    p.bevel(32, 70, 36, 6, GREY_DK, GREY, INK)
+    p.box(0, 78, 100, 22, INK)
+    p.box(0, 78, 100, 1, AMBER)
+    p.centred(0, 100, 79, "Server 1762", AMBER, BOLD)
+    p.centred(0, 100, 88, "Throne Mix", BEIGE_LT)
+    p.im.quantize(32).save(OUT / "sleeve-server-1762-throne-mix.png")
 
 
 if __name__ == "__main__":
@@ -349,3 +554,11 @@ if __name__ == "__main__":
     save_tile()
     save_icon()
     save_buttons()
+    turntable()
+    record("amber", AMBER, BEIGE_LT)
+    record("red", RED, BEIGE_LT)
+    record("petrol", PETROL_HI, BEIGE_LT)
+    tonearm()
+    save_signs()
+    save_award()
+    sleeve_1762()

@@ -10,7 +10,8 @@
   <link rel="preload" href="/assets/fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script src="/assets/js/station.js" defer></script>
-</head>
+  {% if script %}<script src="/assets/js/{{ script }}" defer></script>
+  {% endif %}</head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>
   <div class="station">
