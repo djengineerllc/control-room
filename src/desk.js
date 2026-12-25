@@ -101,7 +101,7 @@ async function act(action, keys) {
     for (const list of lists) list.inert = false; // or it can't take the focus
     $(action === "take-down" ? "up" : "waiting").querySelector("h2").focus();
   } catch (error) {
-    if (error.status === 401) signedOut("You've been signed out. Sign in again to carry on.");
+    if (error.status === 401) signedOut(error.message);
     else say(error.message);
   } finally {
     for (const list of lists) list.inert = false;
@@ -204,7 +204,8 @@ $("sign-out").addEventListener("click", async () => {
 async function start() {
   try {
     // Coming back from Google. Its refusals arrive in the address too.
-    const refused = new URLSearchParams(location.hash.slice(1)).get("error_description");
+    const refused = new URLSearchParams(location.hash.slice(1)).get("error_description")
+      ?? new URLSearchParams(location.hash.slice(1)).get("error");
     if (refused) history.replaceState(null, "", location.pathname);
     else await handleAuthCallback();
     if (!await getUser()) {
@@ -215,7 +216,7 @@ async function start() {
     }
   } catch (error) {
     if (error.status === 401) {
-      signedOut("Sign in to open the desk.");
+      signedOut(error.message);
     } else {
       say(error.message);
       $("sign-out").hidden = false;
