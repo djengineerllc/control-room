@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "diamondgeezer-mix",
+    "title": "DiamondGeezer Mix",
+    "posted": "2025-04-12",
+    "new": true,
+    "sleeve": "sleeve-diamondgeezer-mix.jpg",
+    "sleeveAlt": "Sleeve: an older man in sunglasses and a gold jacket, surrounded by diamonds.",
+    "record": "amber",
+    "soundcloud": "https://soundcloud.com/djengineer2021/diamondgeezer-mix",
+    "tracks": [
+      "Space Motion - Twisted",
+      "RSCL It's Murph Twin Diplomacy Ft. Jack August - Lost",
+      "PAWSA - Too Cool To Be Careless",
+      "Levi - Jump",
+      "Juicy J - Ain't Nothing",
+      "Marshall Jefferson - Move Your Body"
+    ]
+  },
+  {
+    "slug": "valentines-day-mix",
+    "title": "Valentines Day Mix",
+    "posted": "2025-02-09",
+    "sleeve": "sleeve-valentines-day-mix.jpg",
+    "sleeveAlt": "Sleeve: a glowing pink heart wearing headphones, signed DJ Engineer.",
+    "record": "red",
+    "soundcloud": "https://soundcloud.com/djengineer2021/valentines-mix",
+    "tracks": []
+  },
+  {
+    "slug": "server-1762-throne-mix",
+    "title": "Server 1762 (Throne Mix)",
+    "posted": "2024-10-29",
+    "sleeve": "sleeve-server-1762-throne-mix.png",
+    "sleeveAlt": "Sleeve: pixel art of a throne built from servers, with a crown on top.",
+    "record": "petrol",
+    "note": "Dedicated to the great Server 1762!!",
+    "tracks": []
+  }
+]

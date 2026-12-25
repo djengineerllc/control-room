@@ -227,3 +227,110 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
   .ring { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; }
   .ring-stops { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+/* The Booth: the deck. Turntable art is 140x116, shown at twice that. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.deck {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px 20px;
+  background: var(--petrol);
+  border-color: var(--petrol-hi) var(--night) var(--night) var(--petrol-hi);
+}
+.turntable { position: relative; width: 280px; height: 232px; background: url("../img/turntable.png") 0 0 / 100%; }
+.record { position: absolute; left: 12px; top: 16px; width: 200px; height: 200px; background: 0 0 / 1600px 200px; animation: spin 1.8s steps(8) infinite paused; }
+.record[data-record="amber"] { background-image: url("../img/record-amber.png"); }
+.record[data-record="red"] { background-image: url("../img/record-red.png"); }
+.record[data-record="petrol"] { background-image: url("../img/record-petrol.png"); }
+.deck[data-state="playing"] .record { animation-play-state: running; }
+.tonearm { position: absolute; inset: 0; background: url("../img/tonearm.png") calc(var(--step, 0) * -280px) 0 / 4760px 232px; }
+@keyframes spin { to { background-position-x: -1600px; } }
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  color: var(--amber);
+  background: var(--ink) repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .35) 2px 4px);
+  border: 4px solid;
+  border-color: var(--night) var(--petrol-hi) var(--petrol-hi) var(--night);
+  font: 1.5rem/1.1 var(--led);
+}
+.readout-top { display: flex; justify-content: space-between; gap: 16px; }
+.readout-state { display: flex; align-items: center; gap: 10px; }
+.lamp { flex: none; width: 14px; height: 14px; background: #4a1610; }
+.deck[data-state="playing"] .lamp { background: var(--red); animation: blink 1.2s steps(1) infinite; }
+@keyframes blink { 50% { background: #4a1610; } }
+.readout-title { overflow: hidden; font-size: clamp(2.25rem, 7vw, 3.25rem); line-height: 1; white-space: nowrap; }
+.readout-title span { display: inline-block; }
+.scrolls span { animation: ticker 9s linear infinite alternate; }
+@keyframes ticker { 0%, 15% { transform: none; } 85%, 100% { transform: translateX(var(--over)); } }
+.readout-time { flex: none; }
+.scope { position: relative; flex: 1; min-height: 100px; background: #061208; }
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+.groove {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 80px;
+  background: var(--ink);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.groove canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.groove input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.groove:has(:focus-visible) { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.transport { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.transport .key { min-width: 88px; }
+.transport .key-play { min-width: 132px; font-weight: 700; font-size: 1rem; color: var(--beige-lt); background: var(--red-dk); border-color: var(--red) #46100a #46100a var(--red); }
+.transport .key-play:hover { background: #942015; }
+.volume { display: flex; align-items: center; gap: 12px; margin-left: auto; color: var(--beige-lt); font: 400 .875rem/1.2 var(--pixel); }
+.volume input { appearance: none; width: 160px; height: 44px; margin: 0; background: linear-gradient(var(--ink), var(--ink)) 50% / 100% 6px no-repeat; cursor: pointer; }
+.volume input::-webkit-slider-thumb { appearance: none; width: 16px; height: 28px; border-radius: 0; background: linear-gradient(90deg, transparent 7px, var(--red) 7px 9px, transparent 9px) var(--beige-lt); }
+.volume input::-moz-range-thumb { width: 16px; height: 28px; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent 7px, var(--red) 7px 9px, transparent 9px) var(--beige-lt); }
+
+/* The Booth: the crate */
+.crate h1 { margin: 0 0 10px -.1em; font: 700 clamp(1.5rem, 6vw, 2rem)/1.1 var(--pixel); letter-spacing: -.04em; }
+.crate-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.award { flex: none; width: 240px; margin: 0; font-size: .875rem; line-height: 1.35; text-align: center; }
+.award figcaption { margin-top: 6px; }
+.records { margin: 20px 0; }
+.records > li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 20px 0; border-top: 2px solid var(--beige-dk); }
+.sleeve { width: 200px; height: auto; image-rendering: auto; box-shadow: 4px 4px 0 var(--beige-dk); }
+.sleeve-pixel { image-rendering: pixelated; }
+[data-cued] .sleeve { outline: 4px solid var(--red); }
+.notes { display: grid; gap: 10px; justify-items: start; align-content: start; }
+.notes h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 1.25rem; }
+.notes h3 { font: 400 .875rem/1.4 var(--pixel); color: var(--red-dk); }
+.notes .key { min-width: 108px; }
+.notes audio { width: min(100%, 360px); }
+.tracks { padding-left: 1.75em; list-style: decimal; }
+.construction { max-width: 100%; padding: 16px 0; background: url("../img/tape.png") 0 0 / 32px 16px repeat-x, url("../img/tape.png") 0 100% / 32px 16px repeat-x; }
+.construction span { display: block; padding: 6px 14px; background: var(--ink); color: var(--amber); font: 1.375rem/1.1 var(--led); }
+
+.lights-off .scrolls { white-space: normal; }
+
+/* The footer button stops these too */
+.lights-off :is(.record, .lamp, .readout-title span) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .record, .deck .lamp, .readout-title span { animation: none !important; }
+  .scrolls { white-space: normal; }
+}
+
+@media (max-width: 720px) {
+  .deck { grid-template-columns: minmax(0, 1fr); }
+  .turntable { justify-self: center; }
+  .transport { display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
+  .transport .key { min-width: 0; }
+  .volume { grid-column: 1 / -1; margin: 0; }
+  .volume input { flex: 1; width: auto; min-width: 0; }
+  .records > li { grid-template-columns: minmax(0, 1fr); }
+  .crate-top { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 350px) {
+  .deck { padding-inline: 6px; }
+}

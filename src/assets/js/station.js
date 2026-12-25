@@ -30,6 +30,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 function setLights(stopped) {
   for (const source of stills) source.media = stopped ? "all" : "(prefers-reduced-motion: reduce)";
+  document.documentElement.classList.toggle("lights-off", stopped);
   lights.setAttribute("aria-pressed", String(stopped));
 }
 function showButton() {

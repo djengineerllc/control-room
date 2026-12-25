@@ -3,7 +3,7 @@
   {
     "name": "The Booth",
     "url": "/booth/",
-    "live": false,
+    "live": true,
     "about": "The mix player. You press play; nothing starts by itself."
   },
   {
