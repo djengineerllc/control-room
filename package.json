@@ -13,6 +13,14 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.2.0"
+    "@11ty/eleventy": "^3.2.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/cache": "^4.2.5",
+    "@netlify/identity": "^2.0.1",
+    "gray-matter": "^4.0.3",
+    "nunjucks": "^3.2.4"
   }
 }

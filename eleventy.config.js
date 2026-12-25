@@ -1,12 +1,9 @@
 import { readFileSync } from "node:fs";
+import { build } from "esbuild";
 import { checkGuestbook, checkRequestLine } from "./lib/checks.js";
+import { filters } from "./lib/filters.js";
 
 const readData = (name) => JSON.parse(readFileSync(new URL(`./src/_data/${name}.json`, import.meta.url)));
-const byNewest = (a, b) => b.posted.localeCompare(a.posted);
-
-// "https://www.Example.com/" and "https://example.com" are the same place, but
-// capitals after the address matter: /DJ and /dj can be two pages
-const sameSite = (link) => new URL(link).href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
@@ -18,43 +15,17 @@ export default function (eleventyConfig) {
     checkRequestLine(readData("requests"), readData("dedications"));
   });
 
-  // 580 -> "9:40"
-  eleventyConfig.addFilter("clock", (seconds) =>
-    `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`);
+  // The desk's script needs Netlify's sign-in code packed in with it
+  eleventyConfig.addWatchTarget("./src/desk.js");
+  eleventyConfig.on("eleventy.after", ({ directories }) => build({
+    entryPoints: ["src/desk.js"],
+    outfile: `${directories.output}assets/js/desk.js`,
+    bundle: true,
+    minify: true,
+    target: "es2022",
+  }));
 
-  // "2025-04-12" -> "April 12, 2025"
-  eleventyConfig.addFilter("longDate", (iso) =>
-    new Date(iso).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" }));
-
-  // The Request Line: a request is open until it has a mix
-  eleventyConfig.addFilter("openRequests", (requests) => requests.filter((r) => !r.mixes?.length));
-
-  // Every finished mix, newest first, with dedications nobody had to ask for
-  eleventyConfig.addFilter("fulfilled", (requests, dedications) => requests
-    .flatMap((r) => (r.mixes ?? []).map((mix) => ({ ...mix, from: r.from })))
-    .concat(dedications)
-    .sort(byNewest));
-
-  // The guestbook, newest first
-  eleventyConfig.addFilter("guestbookEntries", (entries) => entries.toSorted((a, b) => byNewest(a, b) || b.id - a.id));
-
-  // Every DJ who left a site with an approved mix, newest first. Each site is
-  // listed once, with all the mixes its owner sent in.
-  eleventyConfig.addFilter("djSites", (requests, dedications) => {
-    const sites = new Map();
-    for (const { site, dj, title, posted } of requests.flatMap((r) => r.mixes ?? []).concat(dedications)) {
-      if (!site) continue;
-      const key = sameSite(site);
-      if (!sites.has(key)) sites.set(key, { name: dj, link: site, posted, mixes: [] });
-      const entry = sites.get(key);
-      entry.mixes.push(title);
-      if (posted > entry.posted) Object.assign(entry, { name: dj, posted });
-    }
-    return [...sites.values()].sort(byNewest);
-  });
-
-  // "https://www.example.com/" -> "example.com"
-  eleventyConfig.addFilter("shortLink", (link) => link.replace(/^https:\/\/(www\.)?/i, "").replace(/\/$/, ""));
+  for (const [name, filter] of Object.entries(filters)) eleventyConfig.addFilter(name, filter);
 
   return {
     dir: { input: "src", output: "_site" },

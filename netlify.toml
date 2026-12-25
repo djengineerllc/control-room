@@ -14,3 +14,7 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+
+# The pages with approved entries are drawn from these
+[functions]
+  included_files = ["src/**/*.njk", "src/_data/*.json"]

@@ -6,7 +6,7 @@ station run from a server closet. Built with Eleventy for Netlify.
     npm install
     npm start        # local server with reload
     npm run build    # writes _site/
-    npm test         # checks the form rules
+    npm test         # checks the form rules and the desk
 
 ## Where things are
 
@@ -22,67 +22,66 @@ station run from a server closet. Built with Eleventy for Netlify.
   label colour: amber, red or petrol. An empty `tracks` list shows as a TODO.
 - `src/_data/mashups.json`: the mashups on The Request Line page. `parts` is
   the songs that went in.
-- `src/_data/requests.json` and `dedications.json`: see below.
+- `src/_data/requests.json`, `dedications.json` and `guestbook.json`: see The
+  forms below.
 - `src/_data/links.json`: DJ Engineer's own sites on the Links page.
 - `src/_includes/`: the shared layout, header, footer and ring banner.
 - `art/draw.py`: draws all the pixel art into `src/assets/img`. Only needed to
   change the art (`pip install pillow fonttools brotli`).
 
-## The Request Line
+## The Desk
 
-Two Netlify forms collect entries: `mix-request` from listeners and
-`mix-answer` from DJs. Turn on form detection under Forms in Netlify, then
-deploy again. Nothing shows on the site until it is added here by hand.
+`/desk/` is a private page where the owner signs in with Google and approves
+what visitors send in. Nothing links to it. Approved entries show up without a
+new publish.
 
-To approve a request, add it to `src/_data/requests.json`. Only `id`, `from`
-and `posted` are required, plus at least one idea:
+1. A form entry that gets past the checks and Netlify's spam filter runs
+   `netlify/functions/new-entry.js`, which puts a copy on the desk.
+2. `netlify/functions/desk.js` lists, approves, rejects and takes down entries.
+   It checks who is asking every time.
+3. `netlify/functions/live-pages.js` serves Home, The Request Line, the
+   Guestbook and Links, using the same templates as the build. Netlify keeps
+   each page until the desk changes something, or for an hour.
 
-    {
-      "id": 1,
-      "from": "their handle",
-      "posted": "2027-01-15",
-      "songs": ["Artist - Song"],
-      "theme": "",
-      "who": "",
-      "playlist": "https://open.spotify.com/playlist/...",
-      "note": "",
-      "mixes": []
-    }
+Entries are kept in Netlify Blobs, in two stores called `waiting` and `wall`.
+Deploy previews use their own copies. Several can be
+approved or rejected at once. Rejecting an entry deletes it from the desk, and taking one down moves it back to waiting. Netlify keeps its own copy
+of every entry under Forms, so delete those there now and then. An entry that
+Netlify marked as spam only shows up there.
 
-To approve a DJ's mix, add it to that request's `mixes`. The request then moves
-to the Fulfilled wall, and the newest three show on the homepage:
+A new page that shows approved entries has to be added to `livePages` in
+`lib/render.js` and to `path` in `live-pages.js`.
 
-    { "title": "", "dj": "", "link": "https://...", "site": "https://...", "posted": "2027-01-20", "new": true }
+### Setting it up
 
-Mixes made for someone without a request go in `dedications.json`, with a
-`for` name.
+In the project on Netlify:
 
-`site` is the DJ's own site or page, and can be left out. Only mixes have one, so
-the Links page is just for DJs. It shows up there by itself, once per address. Open it before adding
-it: the checks can't tell what is on the page.
+1. Under Identity, enable Identity.
+2. Under Identity > Registration, set the registration preference to "Invite
+   only". The desk stays shut while sign-ups are open.
+3. In the same place, add Google as an external provider, with Netlify's default
+   configuration.
+4. Under Identity > Users, invite the owner's Google address. There's no need to
+   open the invitation or pick a password.
+5. Add an environment variable called `STATION_OWNER` with the same address.
+   Keep it out of this repository.
+6. Publish, then open `/desk/` and sign in.
 
-## The Guestbook
+## The forms
 
-Signatures collect in a third Netlify form, `guestbook`. Netlify checks them
-for spam, and nothing shows on the site until it is added to
-`src/_data/guestbook.json` by hand:
+Three Netlify forms collect entries: `mix-request` from listeners, `mix-answer`
+from DJs, and `guestbook`. Form detection has to be on under Forms in Netlify.
 
-    {
-      "id": 1,
-      "from": "their handle",
-      "place": "",
-      "signal": "loud",
-      "message": "what they wrote",
-      "posted": "2027-01-15"
-    }
+A mix answers a request, or is a dedication with a `for` name. A request moves
+to the Fulfilled wall once it has a mix, and the newest three mixes show on the
+homepage. `site` is the DJ's own site or page, and can be left out. Only mixes
+have one, so the Links page is just for DJs. It shows up there by itself, once
+per address. Open it before approving the mix: the checks can't tell what is on
+the page.
 
-`place` and `signal` can be left out. `signal` is one of the keys in
-`src/_data/signals.json`. Entries show as plain text, and the build stops if
-one has a web address, an email address, hidden characters, an unknown field or
-too much text.
-
-Delete submissions from Netlify once they are approved or turned down, so
-visitors' messages aren't kept longer than needed.
+`src/_data/requests.json`, `dedications.json` and `guestbook.json` hold entries
+added by hand, such as the first dedications. The desk can't take those down.
+`lib/checks.js` has the rules for them, and the build stops if one is broken.
 
 ## Spam
 
@@ -97,8 +96,8 @@ Every form goes through the same steps:
    address.
 4. Netlify's own spam filter sorts what is left. Look in its spam list now and
    then, since real entries can land there.
-5. Nothing shows until it is added here by hand, and the build stops if an added
-   entry breaks the rules.
+5. Nothing shows until it is approved at the desk, and the desk checks the rules
+   again.
 
 The rules are in `lib/entries.js`. When a form gets a new box, add it there too,
 or the guard will send every entry back. If the guard itself fails, entries go
@@ -112,6 +111,6 @@ address in the note, to see that the good ones arrive and the other is sent back
 `netlify.toml` sends a content security policy with every page. It only allows
 scripts, styles, pictures and sound from this site, so inline scripts and
 styles won't run, and anything loaded from another site has to be added there
-first. Netlify's own toolbar on deploy previews is blocked by it too.
+first. Functions don't get these headers, so `lib/headers.js` has a copy. Netlify's own toolbar on deploy previews is blocked by it too.
 
 The fonts are Silkscreen and VT323, both under the SIL Open Font License.

@@ -44,6 +44,7 @@ permalink: /guestbook/
 <section class="unit" id="sign">
   <h2 class="big">Sign the book</h2>
   <form class="paper sign" name="guestbook" method="POST" action="/guestbook/thanks/" data-netlify="true" netlify-honeypot="station-id">
+    <input type="hidden" name="form-name" value="guestbook">
     <p hidden><label>Leave this empty <input name="station-id" tabindex="-1" autocomplete="off"></label></p>
     <label>Your name or handle<input name="from" maxlength="60" autocomplete="nickname" required></label>
     <label>Listening from <small>Optional. A city or country is plenty</small><input name="place" maxlength="80" autocomplete="off"></label>

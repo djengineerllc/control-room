@@ -1,3 +1,8 @@
+// Signing in to the desk can come back to another page, so pass it on.
+if (/^#(access_token|invite_token|error)=/.test(location.hash) && location.pathname !== "/desk/") {
+  location.replace(`/desk/${location.hash}`);
+}
+
 // Everything here is optional: the site works without it.
 const store = {
   get(key) {
