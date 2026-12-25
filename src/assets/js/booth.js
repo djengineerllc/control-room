@@ -89,8 +89,9 @@ function setState(next) {
 // trace is drawn from the mix's measured loudness instead.
 const scope = $("scope");
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+audio.volume = 0.5;
+const fixedVolume = audio.volume !== 0.5; // only true on iPhones and iPads
 audio.volume = volume.value / 100;
-const fixedVolume = audio.volume === 1; // only true on iPhones and iPads
 let sound = null;
 let samples = null;
 let frame = 0;
@@ -244,7 +245,10 @@ crate.forEach((mix, i) => {
 
 audio.addEventListener("playing", () => setState("playing"));
 audio.addEventListener("waiting", () => { if (!audio.paused) setState("loading"); });
-audio.addEventListener("pause", () => { if (state === "playing" && !audio.ended) setState("paused"); });
+// Media keys, headsets and phone calls can pause it too, even while it loads
+audio.addEventListener("pause", () => {
+  if (audio.paused && !audio.ended && (state === "playing" || state === "loading")) setState("paused");
+});
 audio.addEventListener("timeupdate", showTime);
 audio.addEventListener("seeked", showTime);
 audio.addEventListener("error", () => { if (state === "loading" || state === "playing") setState("failed"); });
