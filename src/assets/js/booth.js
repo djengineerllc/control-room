@@ -81,6 +81,85 @@ function setState(next) {
   });
   if (state !== "idle" && state !== "loading") $("announce").textContent = `${crate[current].title}: ${LABELS[state]}`;
   showTime();
+  startScope();
+}
+
+// The oscilloscope. It reads the sound through Web Audio, except on iPhones
+// and iPads: there, that would cut the music when the screen locks, so the
+// trace is drawn from the mix's measured loudness instead.
+const scope = $("scope");
+const stillness = matchMedia("(prefers-reduced-motion: reduce)");
+audio.volume = volume.value / 100;
+const fixedVolume = audio.volume === 1; // only true on iPhones and iPads
+let sound = null;
+let samples = null;
+let frame = 0;
+let lastFrame = 0;
+
+function openScope() {
+  if (fixedVolume || !window.AudioContext) return;
+  if (!sound) {
+    const context = new AudioContext();
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 2048;
+    context.createMediaElementSource(audio).connect(analyser).connect(context.destination);
+    samples = new Float32Array(analyser.fftSize);
+    sound = { context, analyser };
+  }
+  sound.context.resume();
+}
+
+const scopeRuns = () => state === "playing" && !stillness.matches
+  && !document.documentElement.classList.contains("lights-off");
+
+function drawScope(time = 0) {
+  const w = Math.floor(scope.clientWidth / 2);
+  const h = Math.floor(scope.clientHeight / 2);
+  if (scope.width !== w || scope.height !== h) {
+    scope.width = w;
+    scope.height = h;
+  }
+  const pen = scope.getContext("2d");
+  const mid = Math.floor(h / 2);
+  pen.clearRect(0, 0, w, h);
+  pen.fillStyle = "#12401c";
+  for (let x = Math.floor(w / 2) % 16; x < w; x += 16) pen.fillRect(x, 0, 1, h);
+  for (let y = mid % 10; y < h; y += 10) pen.fillRect(0, y, w, 1);
+
+  let level = () => 0;
+  if (scopeRuns() && sound) {
+    sound.analyser.getFloatTimeDomainData(samples);
+    // Start where the wave rises through zero, so the trace holds still
+    let start = 0;
+    while (start < samples.length - w * 2 && !(samples[start] < 0 && samples[start + 1] >= 0)) start += 1;
+    level = (x) => 1.5 * samples[Math.min(start + x * 2, samples.length - 1)];
+  } else if (scopeRuns()) {
+    const { levels } = crate[current];
+    const loud = levels[Math.min(levels.length - 1, Math.floor((audio.currentTime / length()) * levels.length))] / 140;
+    level = (x) => loud * Math.sin(x / 9 + time / 90) * Math.sin(x / 23 - time / 210);
+  }
+  pen.fillStyle = "#4fd66a";
+  let last = null;
+  for (let x = 0; x < w; x += 1) {
+    const y = Math.round(mid - Math.max(-1, Math.min(1, level(x))) * (mid - 1));
+    const from = last ?? y;
+    pen.fillRect(x, Math.min(from, y), 1, Math.abs(from - y) + 1);
+    last = y;
+  }
+}
+
+function runScope(time) {
+  if (time - lastFrame > 45) {
+    lastFrame = time;
+    drawScope(time);
+  }
+  if (scopeRuns()) frame = requestAnimationFrame(runScope);
+  else drawScope();
+}
+
+function startScope() {
+  cancelAnimationFrame(frame); // never run two loops at once
+  frame = requestAnimationFrame(runScope);
 }
 
 // The title only scrolls when it is too long for the display.
@@ -120,6 +199,7 @@ function play() {
     audio.currentTime = from;
   }
   setState("loading");
+  openScope();
   audio.play().catch((error) => {
     // AbortError only means another mix was cued before this one started
     if (error.name !== "AbortError") setState("failed");
@@ -212,8 +292,7 @@ groove.addEventListener("pointercancel", () => {
 });
 
 // iPhones only let the hardware buttons change the volume.
-audio.volume = volume.value / 100;
-if (audio.volume === 1) $("volume-box").hidden = true;
+$("volume-box").hidden = fixedVolume;
 volume.addEventListener("input", () => { audio.volume = volume.value / 100; });
 
 if ("mediaSession" in navigator) {
@@ -221,6 +300,8 @@ if ("mediaSession" in navigator) {
   navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
 }
 
-new ResizeObserver(() => { drawWave(); fitTitle(); }).observe(groove);
+new ResizeObserver(() => { drawWave(); drawScope(); fitTitle(); }).observe(groove);
+stillness.addEventListener("change", startScope);
+$("lights").addEventListener("click", startScope);
 document.fonts?.ready.then(fitTitle);
 cue(0);

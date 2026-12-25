@@ -250,15 +250,16 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
 .readout {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 14px 16px;
   color: var(--amber);
   background: var(--ink) repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / .35) 2px 4px);
   border: 4px solid;
   border-color: var(--night) var(--petrol-hi) var(--petrol-hi) var(--night);
   font: 1.5rem/1.1 var(--led);
 }
+.readout-top { display: flex; justify-content: space-between; gap: 16px; }
 .readout-state { display: flex; align-items: center; gap: 10px; }
 .lamp { flex: none; width: 14px; height: 14px; background: #4a1610; }
 .deck[data-state="playing"] .lamp { background: var(--red); animation: blink 1.2s steps(1) infinite; }
@@ -267,7 +268,9 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
 .readout-title span { display: inline-block; }
 .scrolls span { animation: ticker 9s linear infinite alternate; }
 @keyframes ticker { 0%, 15% { transform: none; } 85%, 100% { transform: translateX(var(--over)); } }
-.readout-time { font-size: 1.75rem; }
+.readout-time { flex: none; }
+.scope { position: relative; flex: 1; min-height: 100px; background: #061208; }
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
 .groove {
   position: relative;
@@ -321,7 +324,6 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
 @media (max-width: 720px) {
   .deck { grid-template-columns: minmax(0, 1fr); }
   .turntable { justify-self: center; }
-  .readout { gap: 10px; }
   .transport { display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
   .transport .key { min-width: 0; }
   .volume { grid-column: 1 / -1; margin: 0; }

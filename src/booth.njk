@@ -15,9 +15,12 @@ script: booth.js
   </div>
 
   <div class="readout">
-    <p class="readout-state"><span class="lamp" id="lamp"></span><span id="state">Standing by</span></p>
+    <div class="readout-top">
+      <p class="readout-state"><span class="lamp" id="lamp"></span><span id="state">Standing by</span></p>
+      <p class="readout-time"><span id="elapsed">0:00</span> / <span id="total">{{ waveforms[first.slug].seconds | clock }}</span></p>
+    </div>
     <p class="readout-title" id="title"><span>{{ first.title }}</span></p>
-    <p class="readout-time"><span id="elapsed">0:00</span> / <span id="total">{{ waveforms[first.slug].seconds | clock }}</span></p>
+    <div class="scope"><canvas id="scope" aria-hidden="true"></canvas></div>
   </div>
 
   <div class="groove" id="groove">
