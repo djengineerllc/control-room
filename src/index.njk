@@ -30,6 +30,17 @@ layout: base.njk
   </aside>
 </div>
 
+{% set openCount = (requests | openRequests).length %}
+<section class="unit fresh">
+  <h2>Fresh off the Request Line</h2>
+  <ul class="wall">
+    {% for mix in (requests | fulfilled(dedications)).slice(0, 3) %}
+    <li>{% include "fulfilled.njk" %}</li>
+    {% endfor %}
+  </ul>
+  <p class="fresh-sign"><span class="led">{% if openCount %}{{ openCount }} open request{% if openCount > 1 %}s{% endif %}{% else %}The lines are open{% endif %}</span> <a href="/request-line/#{{ "open" if openCount else "request" }}">{% if openCount %}DJs, grab one{% else %}Request a mix{% endif %}</a></p>
+</section>
+
 <section class="unit guide">
   <h2>What's on the dial</h2>
   <ol start="2">

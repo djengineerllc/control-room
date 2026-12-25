@@ -519,56 +519,64 @@ def save_award():
     p.im.quantize(32).save(OUT / "award.png")
 
 
-def save_lab():
-    """Two flasks, piped into one record. Only the bubbles and drips move."""
-    glass = "#a9cdd2"
+def save_phone():
+    """The studio phone. It shakes and flashes while it rings, then rests."""
     frames = []
-    for f in range(4):
+    for shake in (-1, 1, -1, 1, 0, 0, 0, 0):
+        ringing = shake != 0
         p = Pen(140, 92, NIGHT)
-        for y in range(6, 74, 10):  # wall tiles
+        for y in range(6, 70, 10):
             p.box(0, y, 140, 1, DARK)
         for x in range(9, 140, 14):
-            p.box(x, 0, 1, 74, DARK)
-        p.box(0, 74, 140, 18, BROWN)
-        p.box(0, 74, 140, 2, BROWN_LT)
-        p.box(0, 84, 140, 1, BROWN_DK)
+            p.box(x, 0, 1, 70, DARK)
+        p.box(0, 70, 140, 22, BROWN)
+        p.box(0, 70, 140, 2, BROWN_LT)
+        p.box(0, 82, 140, 1, BROWN_DK)
 
-        for side, liquid, light in ((0, RED, "#ff8a70"), (1, AMBER, "#ffdc94")):
-            cx = 24 if side == 0 else 115
-            # Pipe from the flask's neck over to the record
-            end = 62 if side == 0 else 77
-            p.d.line((cx, 30, cx, 14, end, 14, end, 26), fill=glass, width=5)
-            p.d.line((cx, 30, cx, 14, end, 14, end, 26), fill=liquid, width=3)
-            p.box(end - 1, 28 + (f * 2 + side * 3) % 7, 2, 3, liquid)
-            step = (f * 5) % 20
-            a, b = sorted((cx, end))
-            for x in range(a + 3, b - 2, 20):
-                p.box(min(b - 3, x + (step if side == 0 else 19 - step)), 13, 2, 2, light)
-            # Conical flask
-            p.d.polygon((cx - 5, 32, cx + 5, 32, cx + 5, 44, cx + 20, 76, cx - 20, 76, cx - 5, 44), fill=INK, outline=glass)
-            p.d.polygon((cx - 9, 56, cx + 9, 56, cx + 18, 75, cx - 18, 75), fill=liquid)
-            p.box(cx - 9, 55, 19, 2, light)
-            p.box(cx - 7, 30, 15, 3, glass)
-            for i, dx in enumerate((-9, -2, 5, 10)):
-                rise = (f * 4 + i * 7) % 16
-                if 72 - rise > 58 + max(0, abs(dx) - 7) * 2:
-                    p.box(cx + dx, 72 - rise, 2 + i % 2, 2 + i % 2, light)
-            p.text(cx - 2, 63, "AB"[side], INK, BOLD)
+        # Line lamp on the wall
+        p.bevel(60, 8, 20, 12, GREY_DK, GREY, INK)
+        p.box(64, 11, 12, 6, RED if ringing else "#4a1610")
 
-        # The record, stood up on the bench
-        p.d.ellipse((47, 33, 92, 78), fill=INK, outline=GREY)
-        for r in (19, 16, 13):
-            p.d.ellipse((69.5 - r, 55.5 - r, 69.5 + r, 55.5 + r), outline=GREY_DK)
-        p.d.pieslice((60, 46, 79, 65), 90, 270, fill=RED)
-        p.d.pieslice((60, 46, 79, 65), 270, 90, fill=AMBER)
-        p.box(69, 55, 2, 2, INK)
-        p.box(58, 77, 24, 4, GREY_DK)
-        p.box(58, 77, 24, 1, GREY)
+        # Pad of requests, with a pencil
+        p.box(97, 46, 34, 36, BEIGE_DK)
+        p.box(95, 44, 34, 36, BEIGE_LT)
+        p.box(95, 44, 34, 6, RED_DK)
+        for i, w in enumerate((24, 18, 26, 14)):
+            p.box(99, 55 + i * 6, w, 1, GREY)
+        p.d.line((104, 84, 128, 74), fill=AMBER, width=3)
+        p.box(102, 84, 2, 2, INK)
+
+        # The phone
+        cx = 46
+        p.d.polygon((cx - 20, 48, cx + 20, 48, cx + 32, 80, cx - 32, 80), fill=RED, outline=INK)
+        p.box(cx - 31, 77, 63, 3, RED_DK)
+        p.d.ellipse((cx - 14, 50, cx + 14, 76), fill=BEIGE_LT, outline=INK)
+        for i in range(9):
+            a = math.radians(-60 + i * 36)
+            p.box(round(cx - 1 + 9 * math.cos(a)), round(62 + 9 * math.sin(a)), 3, 3, INK)
+        p.d.ellipse((cx - 4, 59, cx + 4, 67), fill=AMBER)
+        hx, hy = cx + shake, 36 - (3 if ringing else 0)
+        p.box(cx - 14, 43, 5, 6, INK)
+        p.box(cx + 10, 43, 5, 6, INK)
+        p.box(hx - 27, hy, 55, 8, INK)
+        p.box(hx - 26, hy + 1, 53, 6, RED)
+        p.box(hx - 26, hy + 1, 53, 1, "#f2705a")
+        for x in (hx - 31, hx + 18):
+            p.box(x, hy, 14, 14, INK)
+            p.box(x + 1, hy + 1, 12, 12, RED)
+            p.box(x + 1, hy + 10, 12, 3, RED_DK)
+        if ringing:
+            for side in (-1, 1):
+                for r in (7, 13):
+                    x = cx + side * (30 + r)
+                    p.d.line((x, 30 - r // 2, x + side * 3, 25 - r // 2), fill=AMBER, width=2)
+                    p.d.line((x, 44, x + side * 4, 44), fill=AMBER, width=2)
         frames.append(p.im)
     pal = frames[0].quantize(32)
     frames = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in frames]
-    frames[0].save(OUT / "lab-still.png")
-    frames[0].save(OUT / "lab.gif", save_all=True, append_images=frames[1:], duration=220, loop=0)
+    frames[0].save(OUT / "phone-still.png")
+    frames[0].save(OUT / "phone.gif", save_all=True, append_images=frames[1:],
+                   duration=[110, 110, 110, 110, 500, 500, 500, 500], loop=0)
 
 
 def sleeve_1762():
@@ -613,5 +621,5 @@ if __name__ == "__main__":
     tonearm()
     save_signs()
     save_award()
-    save_lab()
+    save_phone()
     sleeve_1762()

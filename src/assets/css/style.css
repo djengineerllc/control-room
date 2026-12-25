@@ -335,41 +335,63 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
   .deck { padding-inline: 6px; }
 }
 
-/* Mashup Lab: the machine. The bench art is 140x92, shown at twice that. */
-.machine {
+/* The Request Line. The phone art is 140x92, shown at twice that. */
+.unit h2.big { margin: 0 0 10px; font-size: 1.25rem; }
+.unit[id] { scroll-margin-top: 12px; }
+.key-red { font-weight: 700; color: var(--beige-lt); background: var(--red-dk); border-color: var(--red) #46100a #46100a var(--red); }
+a.key-red:hover, button.key-red:hover { background: #942015; }
+.hotline {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
-  gap: 16px 20px;
+  gap: 16px 24px;
+  color: var(--beige-lt);
   background: var(--petrol);
   border-color: var(--petrol-hi) var(--night) var(--night) var(--petrol-hi);
 }
-.machine .readout { min-height: 184px; }
-.machine h2 { margin: 0; font: inherit; }
-.result { margin-bottom: 6px; font-size: clamp(2.25rem, 7vw, 3.25rem); line-height: 1; overflow-wrap: anywhere; }
-[data-state="match"] .result { color: #4fd66a; }
-[data-state="fizzle"] .result { color: #ff8a70; }
-.machine .readout a { display: inline-block; padding: 8px 0; color: var(--amber); }
-.flasks { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; }
-.flasks label { display: grid; gap: 6px; color: var(--beige-lt); font: 400 .875rem/1.2 var(--pixel); }
-.flasks select {
+.hotline-pitch { display: grid; align-content: space-between; justify-items: start; gap: 12px; }
+.hotline h1 { margin-left: -.1em; font: 700 clamp(1.5rem, 6vw, 2rem)/1.1 var(--pixel); letter-spacing: -.04em; }
+.hotline-count { padding: 6px 12px; }
+.hotline-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Requests are slips torn off a pad */
+.slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.slip { display: grid; align-content: start; gap: 12px; padding: 14px; background: var(--beige-lt); border-top: 10px solid var(--red-dk); box-shadow: 4px 4px 0 var(--beige-dk); overflow-wrap: anywhere; }
+.slip h3 { font: 700 1rem/1.3 var(--pixel); }
+.slip dt { font: 400 .875rem/1.4 var(--pixel); color: var(--red-dk); }
+.slip dd + dt { margin-top: 8px; }
+.slip .key { justify-self: start; }
+
+.desks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); }
+.paper { display: grid; gap: 14px; margin-top: 16px; }
+.paper label { display: grid; gap: 4px; font-weight: 700; }
+.paper small { font-size: .875rem; font-weight: 400; }
+.paper :is(input, textarea, select) {
   width: 100%;
   min-height: 44px;
-  padding: 4px 8px;
+  padding: 8px;
   color: var(--ink);
   background: var(--beige-lt);
   border: 3px solid;
-  border-color: var(--night) var(--petrol-hi) var(--petrol-hi) var(--night);
+  border-color: var(--beige-dk) #fff #fff var(--beige-dk);
   border-radius: 0;
-  font: 1rem/1.3 Verdana, Geneva, "DejaVu Sans", sans-serif;
+  font: 1rem/1.4 Verdana, Geneva, "DejaVu Sans", sans-serif;
 }
-.flasks .key { min-width: 132px; font-weight: 700; font-size: 1rem; color: var(--beige-lt); background: var(--red-dk); border-color: var(--red) #46100a #46100a var(--red); }
-.flasks .key:hover { background: #942015; }
+.paper textarea { resize: vertical; }
+.paper .key { justify-self: start; }
+.small-print { font-size: .875rem; }
 
-/* Mashup Lab: the list, MixPhoria and the credits */
-.lab h1 { margin: 0 0 10px -.1em; font: 700 clamp(1.5rem, 6vw, 2rem)/1.1 var(--pixel); letter-spacing: -.04em; }
+/* Finished mixes, here and on the homepage */
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-top: 14px; }
+.done { height: 100%; padding: 12px 14px; background: var(--beige); border: 3px solid; border-color: var(--beige-dk) #fff #fff var(--beige-dk); overflow-wrap: anywhere; }
+.done h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; font: 700 1rem/1.3 var(--pixel); }
+.done p { font-size: .875rem; }
+.fresh-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.fresh-sign .led { padding: 6px 12px; }
+
+/* The mashup list, MixPhoria and the credits */
 .shelf { margin: 20px 0; }
 .shelf li { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 2px solid var(--beige-dk); }
-.shelf h2 { grid-row: span 2; margin: 0; overflow-wrap: anywhere; }
+.shelf h3 { font: 700 1rem/1.3 var(--pixel); grid-row: span 2; margin: 0; overflow-wrap: anywhere; }
 .parts b { padding: 0 6px; background: var(--ink); color: var(--amber); font: 1.125rem/1 var(--led); }
 .shelf .facts { font-size: .875rem; }
 .mixphoria { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0 24px; }
@@ -384,10 +406,10 @@ span.key { background: var(--beige-dk); border-style: dashed; border-color: #6f6
 .credits dd + dt { margin-top: 10px; }
 
 @media (max-width: 720px) {
-  .machine, .flasks, .shelf li, .mixphoria { grid-template-columns: minmax(0, 1fr); }
-  .machine picture { justify-self: center; }
+  .hotline, .desks, .shelf li, .mixphoria { grid-template-columns: minmax(0, 1fr); }
+  .hotline picture { justify-self: center; }
   .battle { margin-top: 16px; }
 }
 @media (max-width: 350px) {
-  .machine { padding-inline: 6px; }
+  .hotline { padding-inline: 6px; }
 }

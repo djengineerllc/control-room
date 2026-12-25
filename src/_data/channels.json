@@ -7,10 +7,10 @@
     "about": "The mix player. You press play; nothing starts by itself."
   },
   {
-    "name": "Mashup Lab",
-    "url": "/mashup-lab/",
+    "name": "Request Line",
+    "url": "/request-line/",
     "live": true,
-    "about": "Two songs go in, one comes out."
+    "about": "Ask for a custom mix, or pick up a request and make one."
   },
   {
     "name": "Server Room",

@@ -9,11 +9,20 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("longDate", (iso) =>
     new Date(iso).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" }));
 
-  // For the Mash Machine: the two-song mashups, then one flask's songs, A to Z
-  eleventyConfig.addFilter("pairsOnly", (mashups) => mashups.filter((m) => m.parts.length === 2));
-  eleventyConfig.addFilter("songs", (pairs, part) => pairs
-    .map((m) => ({ title: m.title, name: m.parts[part] }))
-    .sort((a, b) => a.name.localeCompare(b.name)));
+  // The Request Line: a request is open until it has a mix
+  eleventyConfig.addFilter("openRequests", (requests) => requests.filter((r) => !r.mixes?.length));
+
+  // Every finished mix, newest first, with dedications nobody had to ask for
+  eleventyConfig.addFilter("fulfilled", (requests, dedications) => requests
+    .flatMap((r) => (r.mixes ?? []).map((mix) => ({ ...mix, from: r.from })))
+    .concat(dedications)
+    .sort((a, b) => b.posted.localeCompare(a.posted)));
+
+  // Links here come from strangers, so stop the build on anything odd
+  eleventyConfig.addFilter("webLink", (link) => {
+    if (new URL(link).protocol !== "https:") throw new Error(`Not an https link: ${link}`);
+    return link;
+  });
 
   return {
     dir: { input: "src", output: "_site" },
