@@ -18,5 +18,5 @@ export default async function formGuard(request) {
 
 // Netlify Forms takes entries at any address on the site, so watch them all
 // except Netlify's own, which the desk's sign-in posts to.
-// If this ever breaks, entries still go through Netlify's own spam filter.
+// If this ever breaks, entries skip it, and new-entry.js checks the rules.
 export const config = { path: "/*", excludedPath: "/.netlify/*", method: "POST", onError: "bypass" };

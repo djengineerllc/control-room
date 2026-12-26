@@ -35,8 +35,9 @@ station run from a server closet. Built with Eleventy for Netlify.
 what visitors send in. Nothing links to it. Approved entries show up without a
 new publish.
 
-1. A form entry that gets past the checks and Netlify's spam filter runs
-   `netlify/functions/new-entry.js`, which puts a copy on the desk.
+1. `netlify/edge-functions/new-entry.js` puts each form entry that gets past the
+   form guard on the desk. It doesn't wait for Netlify's spam filter, which took
+   honest entries for spam.
 2. `netlify/functions/desk.js` lists, approves, rejects and takes down entries.
    It checks who is asking every time.
 3. `netlify/functions/live-pages.js` serves Home, The Request Line, the
@@ -44,10 +45,10 @@ new publish.
    each page until the desk changes something, or for an hour.
 
 Entries are kept in Netlify Blobs, in two stores called `waiting` and `wall`.
-Deploy previews use their own copies. Several can be
-approved or rejected at once. Rejecting an entry deletes it from the desk, and taking one down moves it back to waiting. Netlify keeps its own copy
-of every entry under Forms, so delete those there now and then. An entry that
-Netlify marked as spam only shows up there.
+Deploy previews use their own copies. Several can be approved or rejected at
+once. Rejecting an entry deletes it from the desk, and taking one down moves it
+back to waiting. Netlify keeps its own copy of every entry under Forms, so
+delete those there now and then.
 
 A new page that shows approved entries has to be added to `livePages` in
 `lib/render.js` and to `path` in `live-pages.js`.
@@ -92,16 +93,16 @@ Every form goes through the same steps:
    turns away entries that didn't come from this site's own pages, have links
    where they don't belong, use shortened links, or are too long or incomplete.
    People who made an honest mistake land on `/sent-back/`, which says why.
-3. `netlify/edge-functions/form-limit.js` allows 10 tries a minute from one
-   address.
-4. Netlify's own spam filter sorts what is left. Look in its spam list now and
-   then, since real entries can land there.
+3. `netlify/edge-functions/new-entry.js` allows 10 tries a minute from one
+   address, and puts the entry on the desk.
+4. Netlify's own spam filter only sorts the copies under Forms and decides which
+   ones send an email. It has no say in what reaches the desk.
 5. Nothing shows until it is approved at the desk, and the desk checks the rules
    again.
 
 The rules are in `lib/entries.js`. When a form gets a new box, add it there too,
 or the guard will send every entry back. If the guard itself fails, entries go
-straight to step 4.
+straight to step 3, which checks the same rules but not where they came from.
 
 After the first deploy, send one good entry through each form and one with a web
 address in the note, to see that the good ones arrive and the other is sent back.
