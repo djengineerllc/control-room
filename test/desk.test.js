@@ -4,6 +4,7 @@ import { test } from "node:test";
 import Eleventy from "@11ty/eleventy";
 import { securityHeaders } from "../lib/headers.js";
 import { livePages, readFiles, renderPage } from "../lib/render.js";
+import { storeName } from "../lib/storage.js";
 import { approve, emptyWall, readSubmission, takeDown, withWall } from "../lib/wall.js";
 
 const files = { requests: [], dedications: [], guestbook: [], signals: { loud: "Loud" } };
@@ -60,4 +61,9 @@ test("the live pages send the same security headers as the files", () => {
   const block = readFileSync("netlify.toml", "utf8").split("[headers.values]")[1].split("\n\n")[0];
   const values = [...block.matchAll(/^\s+([\w-]+) = "(.*)"$/gm)].map(([, name, value]) => [name, value]);
   assert.deepEqual(Object.fromEntries(values), securityHeaders);
+});
+
+test("only deploy previews get their own storage", () => {
+  assert.equal(storeName("waiting", "deploy-preview"), "waiting-preview");
+  for (const context of ["production", "", undefined]) assert.equal(storeName("waiting", context), "waiting");
 });

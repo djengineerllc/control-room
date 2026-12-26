@@ -13,7 +13,11 @@ export default {
       received: new Date(now).toISOString(),
       signals: readFiles().signals,
     });
-    if (item) await saveWaiting(item);
-    else console.warn("An entry broke the form rules, so it isn't on the desk. It's still under Forms in Netlify.");
+    if (item) {
+      await saveWaiting(item);
+      console.log(`Put a ${item.kind} entry on the desk`);
+      return;
+    }
+    console.warn("An entry broke the form rules, so it isn't on the desk. It's still under Forms in Netlify.");
   },
 };
